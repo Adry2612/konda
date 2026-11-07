@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+@theme {
+  /* Superficies */
+  --color-canvas: #121212;
+  --color-surface: #1e1e20;
+  --color-raised: #26262a;
+  --color-line: rgb(244 244 245 / 0.1);
+
+  /* Tinta */
+  --color-ink: #f4f4f5;
+  --color-ink-muted: #a1a1aa;
+
+  /* Acento único */
+  --color-accent: #e63946;
+  --color-accent-deep: #6b121c;
+  --color-accent-soft: rgb(230 57 70 / 0.14);
+  --color-on-accent: #0b0b0c;
+  --color-accent-ink: #f58a93;
+
+  /* Etiquetas apagadas para el tema oscuro */
+  --color-tag-red: #f2a0a6;
+  --color-tag-red-surface: #3a2226;
+  --color-tag-blue: #a8c7e8;
+  --color-tag-blue-surface: #1f2a33;
+  --color-tag-green: #a9c9b4;
+  --color-tag-green-surface: #232e27;
+  --color-tag-amber: #d8c08a;
+  --color-tag-amber-surface: #332c1f;
+
+  /* Tipografía */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", monospace;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+
+  /* Radios */
+  --radius-control: 6px;
+  --radius-card: 12px;
+
+  /* Movimiento */
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer components {
+  [data-player-theme="actual"] {
+    --player-surface: var(--color-canvas);
+    --player-video-surface: var(--color-ink);
+    --player-foreground: var(--color-canvas);
+    --player-muted: color-mix(in srgb, var(--color-canvas) 70%, transparent);
+    --player-accent: var(--color-accent);
+    --player-control: color-mix(in srgb, var(--color-ink) 80%, transparent);
+    --player-hover: color-mix(in srgb, var(--color-canvas) 15%, transparent);
+    --player-track: color-mix(in srgb, var(--color-canvas) 30%, transparent);
+    --player-center: color-mix(in srgb, var(--color-ink) 80%, transparent);
+    --player-center-foreground: var(--color-canvas);
+    --player-center-hover: var(--color-ink);
+    --player-border: var(--color-line);
+  }
+
+  [data-player-theme="tinta"] {
+    --player-surface: var(--color-canvas);
+    --player-video-surface: var(--color-canvas);
+    --player-foreground: var(--color-ink);
+    --player-muted: color-mix(in srgb, var(--color-ink) 70%, transparent);
+    --player-accent: var(--color-accent);
+    --player-control: color-mix(in srgb, var(--color-canvas) 82%, transparent);
+    --player-hover: color-mix(in srgb, var(--color-ink) 14%, transparent);
+    --player-track: color-mix(in srgb, var(--color-ink) 24%, transparent);
+    --player-center: color-mix(in srgb, var(--color-ink) 80%, transparent);
+    --player-center-foreground: var(--color-canvas);
+    --player-center-hover: var(--color-ink);
+    --player-border: var(--color-line);
+  }
+
+  [data-player-theme="carmesi"] {
+    --player-surface: var(--color-accent);
+    --player-video-surface: var(--color-accent);
+    --player-foreground: var(--color-canvas);
+    --player-muted: color-mix(in srgb, var(--color-canvas) 70%, transparent);
+    --player-accent: var(--color-ink);
+    --player-control: var(--color-accent);
+    --player-hover: color-mix(in srgb, var(--color-canvas) 15%, transparent);
+    --player-track: color-mix(in srgb, var(--color-canvas) 30%, transparent);
+    --player-center: var(--color-canvas);
+    --player-center-foreground: var(--color-ink);
+    --player-center-hover: var(--color-canvas);
+    --player-border: var(--color-accent);
+  }
+
+  /* El reproductor social usa dos degradados oscuros para que el título y
+     los controles se lean sobre cualquier vídeo. Es la única excepción
+     deliberada a la regla de no usar degradados en la interfaz. */
+  .player-overlay-top {
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.8),
+      rgb(0 0 0 / 0.35),
+      transparent
+    );
+  }
+
+  .player-overlay-bottom {
+    background: linear-gradient(
+      to top,
+      rgb(0 0 0 / 0.85),
+      rgb(0 0 0 / 0.4),
+      transparent
+    );
+  }
+
+  [data-player-theme="carmesi-negro"] {
+    --player-surface: var(--color-accent);
+    --player-video-surface: var(--color-accent);
+    --player-foreground: var(--color-canvas);
+    --player-muted: color-mix(in srgb, var(--color-canvas) 70%, transparent);
+    --player-accent: var(--color-canvas);
+    --player-control: var(--color-accent);
+    --player-hover: color-mix(in srgb, var(--color-canvas) 15%, transparent);
+    --player-track: color-mix(in srgb, var(--color-ink) 42%, transparent);
+    --player-center: var(--color-canvas);
+    --player-center-foreground: var(--color-ink);
+    --player-center-hover: var(--color-canvas);
+    --player-border: var(--color-accent);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Términos del glosario: una pincelada de tinta carmesí bajo la palabra.
+   La máscara combina un cuerpo sólido, cerdas secas y un filtro de ruido para
+   que el borde parezca pintado a mano. El color sale del token de acento. */
+.glossary-term {
+  --glossary-term-ink: var(--color-accent);
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: baseline;
+  isolation: isolate;
+}
+
+.glossary-term.glossary-term-on-deep {
+  --glossary-term-ink: var(--color-accent-deep);
+}
+
+.glossary-term::after {
+  position: absolute;
+  right: -0.28em;
+  bottom: -0.5em;
+  left: -0.1em;
+  height: 0.9em;
+  background-color: var(--glossary-term-ink);
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20240%2036%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27rough%27%20x%3D%27-10%25%27%20y%3D%27-40%25%27%20width%3D%27120%25%27%20height%3D%27180%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.06%200.45%27%20numOctaves%3D%273%27%20seed%3D%277%27%20result%3D%27noise%27%2F%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20in2%3D%27noise%27%20scale%3D%274%27%20xChannelSelector%3D%27R%27%20yChannelSelector%3D%27G%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url%28%2523rough%29%27%20stroke%3D%27%23fff%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M18%206C58%203.5%20100%203.5%20140%204.5%20178%205.5%20208%204.5%20230%203.5%27%20stroke-width%3D%273%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M12%2011C58%208.5%20100%208.5%20142%209.5%20180%2010.5%20212%209.5%20234%208.5%27%20stroke-width%3D%273%27%20opacity%3D%27.65%27%2F%3E%3Cpath%20d%3D%27M8%2015C56%2013%20100%2013.5%20144%2014%20182%2014.5%20212%2013.5%20236%2012.5%27%20stroke-width%3D%272.5%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20d%3D%27M4%2022C10%2018%2022%2017%2038%2017.5%2050%2018%2060%2016.5%2072%2017%2084%2017.5%2094%2019%20106%2018.5%20118%2018%20130%2016.5%20142%2017%20154%2017.5%20166%2019%20178%2018.5%20190%2018%20202%2016.8%20212%2017.5%20220%2018%20226%2018.8%20229%2020%20231%2021%20231%2022.5%20229%2024%20225%2026.5%20216%2027.5%20204%2028%20188%2028.6%20170%2029%20152%2028.6%20132%2028.2%20112%2028.6%2092%2029.1%2072%2029.6%2054%2028.8%2040%2027%2030%2025.7%2022%2024%2016%2022.8%2010%2021.7%205%2022%204%2022Z%27%2F%3E%3Cpath%20d%3D%27M208%2020C222%2019%20232%2018.4%20240%2017.6%27%20stroke-width%3D%273%27%20opacity%3D%27.8%27%2F%3E%3Cpath%20d%3D%27M212%2025C224%2024.2%20234%2023.6%20240%2023%27%20stroke-width%3D%272%27%20opacity%3D%27.5%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27188%27%20cy%3D%273%27%20r%3D%271%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27204%27%20cy%3D%274.5%27%20r%3D%27.8%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27156%27%20cy%3D%272.2%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%2770%27%20cy%3D%273%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27126%27%20cy%3D%2733%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%2796%27%20cy%3D%2734%27%20r%3D%27.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20240%2036%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3Cfilter%20id%3D%27rough%27%20x%3D%27-10%25%27%20y%3D%27-40%25%27%20width%3D%27120%25%27%20height%3D%27180%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.06%200.45%27%20numOctaves%3D%273%27%20seed%3D%277%27%20result%3D%27noise%27%2F%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20in2%3D%27noise%27%20scale%3D%274%27%20xChannelSelector%3D%27R%27%20yChannelSelector%3D%27G%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cg%20filter%3D%27url%28%2523rough%29%27%20stroke%3D%27%23fff%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M18%206C58%203.5%20100%203.5%20140%204.5%20178%205.5%20208%204.5%20230%203.5%27%20stroke-width%3D%273%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20d%3D%27M12%2011C58%208.5%20100%208.5%20142%209.5%20180%2010.5%20212%209.5%20234%208.5%27%20stroke-width%3D%273%27%20opacity%3D%27.65%27%2F%3E%3Cpath%20d%3D%27M8%2015C56%2013%20100%2013.5%20144%2014%20182%2014.5%20212%2013.5%20236%2012.5%27%20stroke-width%3D%272.5%27%20opacity%3D%27.5%27%2F%3E%3Cpath%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20d%3D%27M4%2022C10%2018%2022%2017%2038%2017.5%2050%2018%2060%2016.5%2072%2017%2084%2017.5%2094%2019%20106%2018.5%20118%2018%20130%2016.5%20142%2017%20154%2017.5%20166%2019%20178%2018.5%20190%2018%20202%2016.8%20212%2017.5%20220%2018%20226%2018.8%20229%2020%20231%2021%20231%2022.5%20229%2024%20225%2026.5%20216%2027.5%20204%2028%20188%2028.6%20170%2029%20152%2028.6%20132%2028.2%20112%2028.6%2092%2029.1%2072%2029.6%2054%2028.8%2040%2027%2030%2025.7%2022%2024%2016%2022.8%2010%2021.7%205%2022%204%2022Z%27%2F%3E%3Cpath%20d%3D%27M208%2020C222%2019%20232%2018.4%20240%2017.6%27%20stroke-width%3D%273%27%20opacity%3D%27.8%27%2F%3E%3Cpath%20d%3D%27M212%2025C224%2024.2%20234%2023.6%20240%2023%27%20stroke-width%3D%272%27%20opacity%3D%27.5%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27188%27%20cy%3D%273%27%20r%3D%271%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27204%27%20cy%3D%274.5%27%20r%3D%27.8%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27156%27%20cy%3D%272.2%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%2770%27%20cy%3D%273%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%27126%27%20cy%3D%2733%27%20r%3D%27.7%27%2F%3E%3Ccircle%20fill%3D%27%23fff%27%20stroke%3D%27none%27%20cx%3D%2796%27%20cy%3D%2734%27%20r%3D%27.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}

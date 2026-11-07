@@ -1,0 +1,126 @@
+{
+  "video-player": {
+    "wrapper": {
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "color": "rgb(255, 255, 255)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    },
+    "title": {
+      "fontSize": "14px",
+      "lineHeight": "19.25px",
+      "color": "rgb(255, 255, 255)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    },
+    "time": {
+      "fontSize": "11px",
+      "lineHeight": "16.5px",
+      "color": "oklab(0.999994 0.0000455678 0.0000200868 / 0.9)",
+      "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", monospace"
+    },
+    "center": {
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "color": "rgb(255, 255, 255)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    }
+  },
+  "capture": {
+    "title": {
+      "fontSize": "48px",
+      "lineHeight": "50.4px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    },
+    "ticketLabel": {
+      "fontSize": "10px",
+      "lineHeight": "15px",
+      "color": "rgb(161, 161, 170)",
+      "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", monospace"
+    },
+    "textarea": {
+      "fontSize": "14px",
+      "lineHeight": "22.75px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    },
+    "submit": {
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "color": "rgb(161, 161, 170)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    }
+  },
+  "pairing": {
+    "title": {
+      "fontSize": "11px",
+      "lineHeight": "16.5px",
+      "color": "rgb(161, 161, 170)",
+      "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", monospace"
+    },
+    "tab": {
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "color": "rgb(18, 18, 18)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    },
+    "bottle": {
+      "fontSize": "14px",
+      "lineHeight": "19.25px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    }
+  },
+  "service-mode": {
+    "title": {
+      "fontSize": "24px",
+      "lineHeight": "30px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    },
+    "progress": {
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "color": "rgb(161, 161, 170)",
+      "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", monospace"
+    },
+    "step": {
+      "fontSize": "36px",
+      "lineHeight": "41.4px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    },
+    "timer": {
+      "fontSize": "48px",
+      "lineHeight": "48px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "\"Geist Mono\", \"Geist Mono Fallback\", ui-monospace, \"SF Mono\", monospace"
+    },
+    "mise": {
+      "fontSize": "20px",
+      "lineHeight": "28px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    }
+  },
+  "pending-review": {
+    "title": {
+      "fontSize": "48px",
+      "lineHeight": "50.4px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    },
+    "noKeyTitle": {
+      "fontSize": "24px",
+      "lineHeight": "32px",
+      "color": "rgb(244, 244, 245)",
+      "fontFamily": "Newsreader, \"Newsreader Fallback\", ui-serif, Georgia, serif"
+    },
+    "noKeyAction": {
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "color": "rgb(18, 18, 18)",
+      "fontFamily": "Geist, \"Geist Fallback\", ui-sans-serif, system-ui, sans-serif"
+    }
+  }
+}
