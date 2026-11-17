@@ -27,9 +27,15 @@ La verificación automática cubre:
 
 Las pruebas de extremo a extremo crean una cuenta anónima nueva por ejecución; los datos de una prueba no contaminan a la siguiente.
 
+## Acceso con Google y enlace mágico
+
+El acceso principal es Google OAuth. Supabase gestiona el intercambio PKCE y la sesión; el Client Secret se guarda en el dashboard de Supabase, nunca en el repositorio. El callback `/auth/callback` intercambia el `?code=` y rechaza los errores del proveedor.
+
+El enlace mágico está desactivado por defecto (`NEXT_PUBLIC_AUTH_EMAIL_ENABLED=false`) y se conserva para cuando haya SMTP propio. Cuando está activo, Supabase envía un enlace de un solo uso y no se almacenan contraseñas.
+
 ## Sesiones anónimas
 
-El acceso como invitado crea una cuenta real de Supabase con `is_anonymous = true`. Comparte el mismo aislamiento por `auth.uid()` que una cuenta con correo: no puede ver datos de otras cuentas y sus filas quedan ligadas a su `user_id`.
+El acceso como invitado crea una cuenta real de Supabase con `is_anonymous = true`. Comparte el mismo aislamiento por `auth.uid()` que una cuenta con Google o correo: no puede ver datos de otras cuentas y sus filas quedan ligadas a su `user_id`.
 
 Limitaciones aceptadas:
 

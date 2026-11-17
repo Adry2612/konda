@@ -21,7 +21,10 @@
   "auth": {
     "eyebrow": "Sign in",
     "title": "The kitchen starts here",
-    "subtitle": "Sign in with your email. We send you a single-use link, no passwords.",
+    "subtitle": "Sign in with Google, your email or try without an account.",
+    "subtitleGoogle": "Sign in with Google or try without an account. No passwords or email links.",
+    "googleAction": "Continue with Google",
+    "googleStarting": "Connecting to Google",
     "emailLabel": "Email address",
     "emailPlaceholder": "you@example.com",
     "submit": "Send sign-in link",
@@ -30,7 +33,10 @@
     "sentBody": "If that email can sign in, you will receive a single-use link in the next few minutes.",
     "sentHint": "The link expires and only works once.",
     "requestAnother": "Request another link",
+    "returning": "Opening Konda",
     "errors": {
+      "oauth": "Sign-in could not be completed. Try again.",
+      "googleUnavailable": "Google sign-in could not be completed. Try again.",
       "invalidEmail": "Enter an email address in a valid format.",
       "rateLimited": "Too many attempts. Wait a minute and try again.",
       "expiredLink": "The link has expired or was already used. Request a new one.",

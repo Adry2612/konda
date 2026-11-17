@@ -6,7 +6,7 @@ El proyecto se construye por cambios de OpenSpec.
 
 ## Qué incluye esta rebanada
 
-- Acceso sin contraseña por enlace mágico o como invitado sin correo (sesión anónima de Supabase).
+- Acceso con Google o como invitado sin correo (sesión anónima de Supabase); el enlace mágico queda disponible tras un flag y un SMTP propio.
 - Captura desde una URL de YouTube (vídeo o su transcripción automática) o desde texto pegado, con vista previa antes de guardar.
 - Extracción estructurada con Gemini usando la clave del propio usuario.
 - Biblioteca con búsqueda sin acentos, filtros por comida, plato y tiempo, detalle y borrado.
@@ -15,7 +15,7 @@ El proyecto se construye por cambios de OpenSpec.
 - Service Mode a pantalla completa con pasos, temporizador y mise en place.
 - Interfaz ES/EN, tema oscuro editorial y verificación automática de contraste.
 
-Queda fuera de esta rebanada: el recomendador emocional completo, la edición avanzada de recetas, las recetas compartidas y el despliegue a producción.
+Queda fuera de esta rebanada: el recomendador emocional completo, la edición avanzada de recetas y las recetas compartidas.
 
 ## Rutas
 
@@ -120,14 +120,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-key>
 
 3. Abre el **SQL Editor** del dashboard, pega `supabase/hosted-setup.sql` entero y ejecútalo una sola vez en un proyecto nuevo. Para cambios posteriores, aplica el archivo de `supabase/migrations/` que corresponda.
 4. En *Authentication → URL Configuration*:
-   - *Site URL*: `http://localhost:3000` mientras desarrollas en local.
-   - *Redirect URLs*: añade `http://localhost:3000/**`, `http://localhost:3001/**` y el dominio real cuando despliegues.
-5. En *Authentication → Providers → Email*, activa el acceso por correo. Si quieres el botón «Probar sin cuenta», activa también *Allow anonymous sign-ins*.
+   - *Site URL*: la URL canónica de producción (por ejemplo, `https://konda.example`). Si todavía no tienes dominio, usa `http://localhost:3000` solo mientras desarrollas.
+   - *Redirect URLs*: añade `http://localhost:3000/**`, `http://localhost:3001/**` y el dominio real o las URLs de preview.
+   La aplicación envía el origen actual en el destino de retorno; Supabase solo lo respeta si ese origen está en *Redirect URLs*. Si falta, usa *Site URL* como respaldo: por eso el acceso vuelve siempre a localhost cuando esa es la Site URL.
+5. En *Authentication → Providers → Google*, activa el proveedor y pega el Client ID y Client Secret. Si quieres el botón «Probar sin cuenta», activa también *Allow anonymous sign-ins*.
 6. Reinicia `npm run dev`.
 
 Notas:
 
-- Supabase limita el correo integrado (pocos envíos por hora y pensado para pruebas). Para uso real configura un SMTP propio en *Authentication → SMTP Settings*.
+- El acceso principal es Google. El enlace mágico queda desactivado por defecto; para reactivarlo configura SMTP y `NEXT_PUBLIC_AUTH_EMAIL_ENABLED=true`. La guía completa está en [`docs/auth-google.md`](docs/auth-google.md).
+- Supabase limita el correo integrado (pocos envíos por hora y solo a miembros del equipo del proyecto). Editar la plantilla no requiere SMTP; para enviar a cualquier persona configura un SMTP propio en *Authentication → SMTP Settings*.
+- La plantilla del correo de acceso está versionada en `supabase/email-templates/magic-link.html`; los pasos para aplicarla y el requisito de *Site URL* están en [`docs/email-templates.md`](docs/email-templates.md).
 - Para las pruebas e2e usa un proyecto de pruebas aparte: las pruebas crean cuentas anónimas y datos reales.
 - El esquema y las políticas RLS se revisan y aplican desde el dashboard; el repositorio no arranca una base de datos local.
 
@@ -171,8 +174,10 @@ Los tokens están en `app/globals.css` y una prueba automática verifica el cont
 ## Problemas habituales
 
 - **El puerto 3000 está ocupado**: `npm run dev -- --port 3001` y añade `http://localhost:3001/**` a las *Redirect URLs* del dashboard.
-- **No llega el correo**: revisa *Authentication → SMTP Settings* y la cuota de correo del proyecto alojado. Si no quieres usar correo, pulsa «Probar sin cuenta» en el acceso.
-- **El enlace mágico apunta a otro puerto**: revisa *Site URL* y *Redirect URLs* en *Authentication → URL Configuration* del dashboard.
+- **No llega el correo**: solo aplica si activaste `NEXT_PUBLIC_AUTH_EMAIL_ENABLED`. Revisa *Authentication → SMTP Settings* y la cuota de correo del proyecto alojado. Si no quieres usar correo, entra con Google o pulsa «Probar sin cuenta».
+- **El acceso vuelve a otro origen**: revisa *Site URL* y *Redirect URLs* en *Authentication → URL Configuration* del dashboard.
+- **Google devuelve `redirect_uri_mismatch`**: la URI autorizada en Google debe ser `https://<project-ref>.supabase.co/auth/v1/callback`; revisa [`docs/auth-google.md`](docs/auth-google.md).
+- **Google devuelve `access_denied`**: publica la pantalla de consentimiento o añade tu cuenta a los usuarios de prueba.
 - **Playwright no arranca**: el puerto 3100 está ocupado; libéralo antes de `npm run test:e2e`.
 - **Las pruebas e2e no encuentran la sesión**: comprueba que `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` apuntan al proyecto de pruebas y que el acceso anónimo está activado.
 - **YouTube no se puede procesar**: comprueba `yt-dlp --version`. Konda prueba primero la transcripción, después la descripción del vídeo y por último el vídeo directo; si todo falla, ofrece pegar el texto. El motivo exacto aparece en el log del servidor (`reason=...`).

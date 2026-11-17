@@ -21,7 +21,10 @@
   "auth": {
     "eyebrow": "Acceso",
     "title": "La cocina empieza aquí",
-    "subtitle": "Entra con tu correo. Te enviamos un enlace de un solo uso, sin contraseñas.",
+    "subtitle": "Entra con Google, tu correo o prueba sin cuenta.",
+    "subtitleGoogle": "Entra con Google o prueba sin cuenta. Sin contraseñas ni enlaces por correo.",
+    "googleAction": "Continuar con Google",
+    "googleStarting": "Conectando con Google",
     "emailLabel": "Correo electrónico",
     "emailPlaceholder": "tu@correo.com",
     "submit": "Enviar enlace de acceso",
@@ -30,7 +33,10 @@
     "sentBody": "Si ese correo puede acceder, recibirás un enlace de un solo uso en los próximos minutos.",
     "sentHint": "El enlace caduca y solo funciona una vez.",
     "requestAnother": "Solicitar otro enlace",
+    "returning": "Abriendo Konda",
     "errors": {
+      "oauth": "No se pudo completar el acceso. Vuelve a intentarlo.",
+      "googleUnavailable": "No se pudo iniciar sesión con Google. Inténtalo de nuevo.",
       "invalidEmail": "Escribe un correo con un formato válido.",
       "rateLimited": "Demasiados intentos seguidos. Espera un minuto y vuelve a probar.",
       "expiredLink": "El enlace ha caducado o ya se usó. Solicita uno nuevo.",

@@ -16,6 +16,12 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   const next = safeNextPath(searchParams.get("next"));
+  const authError = searchParams.get("error");
+  const errorDescription = searchParams.get("error_description");
+
+  if (authError || errorDescription) {
+    return NextResponse.redirect(new URL("/login?error=oauth", origin));
+  }
 
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=missing_code", origin));
