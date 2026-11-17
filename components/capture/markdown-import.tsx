@@ -1,14 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import type { ImportMarkdownResult } from "@/app/(app)/recipes/new/import-actions";
 
 export type MarkdownImportProps = {
   busy: boolean;
   error: string | null;
   onFiles: (files: File[]) => void;
-  pendingCount: number;
   result: ImportMarkdownResult | null;
 };
 
@@ -16,7 +14,6 @@ export function MarkdownImport({
   busy,
   error,
   onFiles,
-  pendingCount,
   result,
 }: MarkdownImportProps) {
   const t = useTranslations("capture");
@@ -46,14 +43,6 @@ export function MarkdownImport({
           {busy ? t("markdown.importing") : t("markdown.label")}
         </label>
 
-        <Link
-          className="text-sm underline underline-offset-4 hover:text-ink"
-          href="/recipes/pending"
-        >
-          {pendingCount > 0
-            ? t("markdown.pendingLink", { count: pendingCount })
-            : t("markdown.pendingEmpty")}
-        </Link>
       </div>
 
       <p className="mt-2 text-xs leading-relaxed text-ink-muted">

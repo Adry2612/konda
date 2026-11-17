@@ -10,6 +10,7 @@ const recipes = [
     difficulty: "easy" as const,
     mealType: "breakfast" as const,
     dishType: "quick" as const,
+    category: "breakfast" as const,
     tags: ["desayuno"],
     ingredients: [
       { name: "Jamón", normalizedName: "jamon", quantity: 50, unit: "g" },
@@ -24,6 +25,7 @@ const recipes = [
     difficulty: "hard" as const,
     mealType: "dinner" as const,
     dishType: "spoon" as const,
+    category: "legumes" as const,
     tags: ["cena"],
     ingredients: [
       { name: "Garbanzos", normalizedName: "garbanzo", quantity: 200, unit: "g" },
@@ -37,6 +39,7 @@ const recipes = [
     difficulty: "easy" as const,
     mealType: "dinner" as const,
     dishType: "quick" as const,
+    category: "eggs" as const,
     tags: ["cena"],
     ingredients: [
       { name: "Huevos", normalizedName: "huevo", quantity: 3, unit: null },
@@ -66,36 +69,61 @@ test("biblioteca: vacío, búsqueda, filtros, detalle y borrado en cascada", asy
   await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toBeVisible();
   await expect(page.locator('main section[id^="category-"]')).toHaveCount(0);
 
-  await page.getByLabel("Buscar", { exact: true }).fill("jamon");
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
+  await page.getByRole("button", { name: /Legumbres/ }).click();
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
 
+  await expect(page).toHaveURL(/category=legumes/);
+  await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
+  await page.getByRole("button", { name: "Limpiar filtros" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toBeVisible();
+
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
+  await page.getByLabel("Buscar", { exact: true }).fill("jamon");
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
+
+  await expect(page).toHaveURL(/q=jamon/);
   await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toHaveCount(0);
 
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toBeVisible();
 
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByLabel("Tipo de comida").selectOption("breakfast");
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/meal=breakfast/);
   await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toHaveCount(0);
 
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByLabel("Tiempo máximo").selectOption("15");
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/max=15/);
   await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Tortilla rápida/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toHaveCount(0);
 
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(page).toHaveURL(/\/$/);
+
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByLabel("Buscar", { exact: true }).fill("garbanzos");
-  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page.getByRole("link", { name: /Guiso de cuchara/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Jamón con tomate/ })).toHaveCount(0);
 
+  await page.getByRole("button", { name: /^Filtrar/ }).click();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
   await expect(page).toHaveURL(/\/$/);
   await page.getByRole("link", { name: /Jamón con tomate/ }).click();

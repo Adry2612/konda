@@ -167,6 +167,16 @@ Los tiempos de la receta son datos de la extracción y no se editan. La revisió
 - El iframe usa `youtube-nocookie.com`, `loading="lazy"` y un `title` con el nombre del vídeo. Cuando la técnica aparece dentro de un vídeo más largo, el reproductor usa `start`/`end` para abrir directamente el rango de la técnica y la tarjeta indica «Del 3:19 al 3:30». El enlace a YouTube conserva el minuto de inicio.
 - `tests/e2e/accessibility.spec.ts` ejecuta axe sobre el detalle, el glosario y el diálogo del vídeo y exige cero violaciones graves.
 
+## Biblioteca y menú de filtros
+
+- El disparador «Filtrar» es un botón con `aria-haspopup="dialog"`, `aria-expanded` y una insignia con el número de filtros activos.
+- El menú usa un `<dialog>` nativo abierto con `showModal()`: tiene título accesible, atrapa el foco, se cierra con Escape o con un clic fuera y devuelve el foco al disparador.
+- Cada portada es una imagen con texto alternativo («Portada de …») dentro de un botón con `aria-pressed`; «Todas las categorías» es la primera opción y también es un botón.
+- Si una portada falta, la tarjeta muestra el nombre de la categoría sobre `bg-raised` y sigue siendo seleccionable.
+- Los chips de filtros activos se anuncian como «Quitar filtro …» y «Limpiar filtros» devuelve el listado al estado inicial.
+- Los campos de búsqueda, comida, estilo y tiempo conservan sus etiquetas asociadas y el foco visible. La cabecera y el pie del diálogo son fijos para que las acciones sigan al alcance con scroll.
+- `tests/e2e/accessibility.spec.ts` ejecuta axe con el menú abierto a 375 y 1280 px y exige cero violaciones graves.
+
 ## Captura y progreso
 
 - La captura se presenta como una comanda: etiqueta mono, titular editorial, selector de origen, campo etiquetado y una única acción principal. Los modos «Desde un vídeo» y «Desde texto» son botones con `aria-pressed`, no un `tablist`, y cambiar de modo no envía el formulario.

@@ -2,7 +2,9 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { LibraryFiltersForm } from "@/components/library/library-filters";
 import { RecipeCard } from "@/components/library/recipe-card";
+import { countPendingRecipes } from "@/lib/pending/queries";
 import {
+  filtersToParams,
   hasActiveFilters,
   parseLibraryFilters,
 } from "@/lib/recipes/filters";
@@ -19,8 +21,9 @@ export default async function LibraryPage({
 }) {
   const params = await searchParams;
   const filters = parseLibraryFilters(params);
-  const [recipes, t] = await Promise.all([
+  const [recipes, pendingCount, t] = await Promise.all([
     listRecipes(filters),
+    countPendingRecipes(),
     getTranslations("library"),
   ]);
   const active = hasActiveFilters(filters);
@@ -37,15 +40,27 @@ export default async function LibraryPage({
           </h1>
         </div>
 
-        <Link
-          className="inline-flex h-11 items-center rounded-control bg-ink px-5 text-sm font-medium text-canvas"
-          href="/recipes/new"
-        >
-          {t("newRecipe")}
-        </Link>
-      </header>
+        <div className="flex flex-wrap items-center gap-2">
+          <LibraryFiltersForm
+            initial={filters}
+            key={filtersToParams(filters).toString()}
+          />
 
-      <LibraryFiltersForm initial={filters} />
+          <Link
+            className="inline-flex h-11 items-center rounded-control border border-line px-5 text-sm font-medium text-ink transition-colors hover:bg-raised"
+            href="/recipes/pending"
+          >
+            {t("pendingLink", { count: pendingCount })}
+          </Link>
+
+          <Link
+            className="inline-flex h-11 items-center rounded-control bg-ink px-5 text-sm font-medium text-canvas"
+            href="/recipes/new"
+          >
+            {t("newRecipe")}
+          </Link>
+        </div>
+      </header>
 
       {recipes.length === 0 ? (
         <section className="mt-10 rounded-card border border-line bg-surface p-8">

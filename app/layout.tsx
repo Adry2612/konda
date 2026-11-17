@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { AuthTabBridge } from "@/components/app-shell/auth-tab-bridge";
 import { HydrationMarker } from "@/components/app-shell/hydration-marker";
 import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
@@ -45,6 +46,7 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col bg-canvas font-sans text-ink">
         <NextIntlClientProvider messages={messages}>
           <HydrationMarker />
+          <AuthTabBridge />
           {children}
         </NextIntlClientProvider>
       </body>

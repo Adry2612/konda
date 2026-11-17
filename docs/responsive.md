@@ -64,7 +64,12 @@ revisaron los puntos de riesgo:
   el encabezado no desborda a 320 ni 375 px.
 - **Biblioteca y recetario**: la rejilla de tarjetas refluye; el título de la
   tarjeta ahora lleva `min-w-0` y `break-words` para que un título largo se
-  parta antes de empujar el tiempo de cocción.
+  parta antes de empujar el tiempo de cocción. La cabecera agrupa «Filtrar»,
+  «Pendientes» y «Nueva receta» y envuelve los botones a 375 px.
+- **Menú de filtros**: el diálogo limita su ancho al viewport, la rejilla de
+  portadas pasa de 4 a 2 columnas y el contenido hace scroll vertical dentro del
+  diálogo; no hay scroll horizontal a 375, 768 ni 1280 px. Se revisaron capturas
+  con el menú abierto en los tres anchos y las portadas usan carga diferida.
 - **Glosario**: las definiciones y los términos ya usan `break-words` y
   `max-w-prose`.
 - **Detalle de receta**: el título ya usa `min-w-0` y `break-words`; el vídeo se
