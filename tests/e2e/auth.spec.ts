@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { waitForHydration } from "./helpers/auth";
 
+test("el acceso usa el sello rojo de Konda", async ({ page }) => {
+  await page.goto("/login");
+
+  const logo = page.getByRole("img", { name: "Konda" });
+
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("src", /konda-red\.png/);
+});
+
 test("el acceso ofrece Google e invitado y oculta el correo por defecto", async ({
   page,
 }) => {

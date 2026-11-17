@@ -31,7 +31,7 @@ export default async function LoginPage({
           className="size-16 rounded-[12px]"
           height={64}
           priority
-          src="/konda-logo.png"
+          src="/konda-red.png"
           width={64}
         />
         <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">

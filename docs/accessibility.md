@@ -35,6 +35,12 @@ Revisión de las vistas principales del cambio `build-konda-mvp`, ampliada con l
 | Avisos de procesamiento parcial o truncado | Cumple | Bloque `role="status"` sobre la revisión, sin bloquear el guardado |
 | Resumen final de la revisión | Cumple | Encabezado propio y texto con guardadas y descartadas; enlaces con nombre accesible |
 
+## Marca e iconos
+
+- El sello del acceso (`/login`) es una imagen con `alt="Konda"`, de 64 px y sin texto duplicado para lectores de pantalla.
+- Los iconos de aplicación y pestaña (`app/icon.png`, `app/apple-icon.png` y `app/favicon.ico`) usan el mismo sello rojo, de modo que la marca no cambia entre producto, pestaña y acceso.
+- El sello decorativo de las tarjetas (`BrandSeal`) sigue oculto a tecnologías de asistencia y no compite con el nombre accesible del acceso.
+
 ## Hallazgos y correcciones
 
 - El armazón y la página de contenido renderizaban dos `main` anidados. Se eliminó el de la página.
