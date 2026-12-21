@@ -9,7 +9,8 @@ El proyecto se construye por cambios de OpenSpec.
 - Acceso con Google o como invitado sin correo (sesión anónima de Supabase); el enlace mágico queda disponible tras un flag y un SMTP propio.
 - Captura desde una URL de YouTube (vídeo o su transcripción automática) o desde texto pegado, con vista previa antes de guardar.
 - Extracción estructurada con Gemini usando la clave del propio usuario.
-- Biblioteca con búsqueda sin acentos, filtros por comida, plato y tiempo, detalle y borrado.
+- Inicio con plan semanal de comidas, recetas del día y últimas recetas añadidas.
+- Recetario con búsqueda sin acentos y filtros por categoría, comida, estilo y tiempo; detalle y borrado.
 - Despensa con alta, edición, cantidades y ranking de recetas listas o casi listas.
 - Sustituciones sugeridas por IA, siempre presentadas como propuesta.
 - Service Mode a pantalla completa con pasos, temporizador y mise en place.
@@ -22,7 +23,8 @@ Queda fuera de esta rebanada: el recomendador emocional completo, la edición av
 | Ruta | Descripción |
 | --- | --- |
 | `/login` | Acceso por enlace mágico o como invitado. |
-| `/` | Biblioteca y captura de nuevas recetas. |
+| `/` | Inicio: plan semanal, recetas de hoy o últimas añadidas y captura. |
+| `/recetario` | Listado completo agrupado por tipo de plato, con filtros. |
 | `/recipes/new` | Captura por URL o texto y revisión del borrador. |
 | `/recipes/[id]` | Detalle de la receta. |
 | `/recipes/[id]/cook` | Service Mode a pantalla completa. |
@@ -131,6 +133,7 @@ Notas:
 - El acceso principal es Google. El enlace mágico queda desactivado por defecto; para reactivarlo configura SMTP y `NEXT_PUBLIC_AUTH_EMAIL_ENABLED=true`. La guía completa está en [`docs/auth-google.md`](docs/auth-google.md).
 - Supabase limita el correo integrado (pocos envíos por hora y solo a miembros del equipo del proyecto). Editar la plantilla no requiere SMTP; para enviar a cualquier persona configura un SMTP propio en *Authentication → SMTP Settings*.
 - La plantilla del correo de acceso está versionada en `supabase/email-templates/magic-link.html`; los pasos para aplicarla y el requisito de *Site URL* están en [`docs/email-templates.md`](docs/email-templates.md).
+- El plan semanal, su tabla y el orden de despliegue están en [`docs/meal-planner.md`](docs/meal-planner.md).
 - Para las pruebas e2e usa un proyecto de pruebas aparte: las pruebas crean cuentas anónimas y datos reales.
 - El esquema y las políticas RLS se revisan y aplican desde el dashboard; el repositorio no arranca una base de datos local.
 

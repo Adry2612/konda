@@ -22,6 +22,8 @@ function recipe(overrides: Partial<RecipeSummary> = {}): RecipeSummary {
     difficulty: "easy",
     mealType: "dinner",
     dishType: "quick",
+    foodType: null,
+    isFit: false,
     category: "meat",
     cookingMethod: "oven",
     mainIngredient: "Pollo",
@@ -52,6 +54,15 @@ describe("RecipeCard", () => {
       screen.getByText("recipe.cookingMethod.oven"),
     ).toBeInTheDocument();
     expect(screen.getByText("Pollo")).toBeInTheDocument();
+  });
+
+  it("muestra el tipo de comida y el indicador fit", async () => {
+    render(
+      await RecipeCard({ recipe: recipe({ foodType: "sweet", isFit: true }) }),
+    );
+
+    expect(screen.getByText("recipe.foodType.sweet")).toBeInTheDocument();
+    expect(screen.getByText("recipe.fit")).toBeInTheDocument();
   });
 
   it("muestra las etiquetas curadas como texto", async () => {

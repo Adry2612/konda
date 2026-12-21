@@ -1,6 +1,7 @@
 import {
   MAX_TRANSCRIPT_CHARS,
   type TranscriptChapter,
+  type TranscriptSegment,
 } from "@/lib/ingestion/youtube-transcript";
 
 export const MAX_EXTRACTION_UNITS = 12;
@@ -21,6 +22,7 @@ export type ExtractionPlan = {
 type TranscriptForPlan = {
   text: string;
   chapters?: TranscriptChapter[];
+  segments?: TranscriptSegment[];
 };
 
 /**
@@ -103,13 +105,54 @@ function compactChunks(chunks: string[]): string[] {
   return result;
 }
 
-function unitsFromChapters(chapters: TranscriptChapter[]): ExtractionUnit[] {
+function formatTimestamp(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  const mm = String(minutes).padStart(2, "0");
+  const ss = String(secs).padStart(2, "0");
+
+  return hours > 0 ? `${hours}:${mm}:${ss}` : `${minutes}:${ss}`;
+}
+
+/**
+ * Devuelve la transcripción con cada segmento prefijado por su marca de tiempo
+ * absoluta (`[m:ss]` o `[h:mm:ss]`). El modelo lee la marca más cercana para
+ * devolver el segundo de inicio de cada paso.
+ */
+export function timestampedTranscriptText(
+  segments: TranscriptSegment[],
+): string {
+  return segments
+    .map((segment) => `[${formatTimestamp(segment.start)}] ${segment.text}`)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function unitsFromChapters(
+  chapters: TranscriptChapter[],
+  segments?: TranscriptSegment[],
+): ExtractionUnit[] {
   return chapters
-    .map((chapter, index) => ({
-      index,
-      title: chapter.title,
-      text: chapter.text.trim(),
-    }))
+    .map((chapter, index) => {
+      const next = chapters[index + 1];
+      const end = next?.startSeconds ?? Number.POSITIVE_INFINITY;
+      const start = chapter.startSeconds ?? 0;
+      const text = segments
+        ? segments
+            .filter(
+              (segment) => segment.start >= start && segment.start < end,
+            )
+            .map((segment) => `[${formatTimestamp(segment.start)}] ${segment.text}`)
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim()
+        : chapter.text.trim();
+
+      return { index, title: chapter.title, text };
+    })
     .filter((unit) => unit.text.length > 0)
     .map((unit, index) => ({ ...unit, index }));
 }
@@ -122,7 +165,10 @@ function unitsFromChapters(chapters: TranscriptChapter[]): ExtractionUnit[] {
 export function planExtractionUnits(
   transcript: TranscriptForPlan,
 ): ExtractionPlan {
-  const text = transcript.text.trim();
+  const segments = transcript.segments ?? [];
+  const hasTimestamps = segments.length > 0;
+  const plainText = transcript.text.trim();
+  const text = hasTimestamps ? timestampedTranscriptText(segments) : plainText;
 
   if (!text) {
     return { units: [], truncated: false };
@@ -140,13 +186,15 @@ export function planExtractionUnits(
   if (
     !truncated &&
     chapters.length >= 2 &&
-    chaptersTotal >= text.length * 0.9
+    chaptersTotal >= plainText.length * 0.9
   ) {
     return {
-      units: unitsFromChapters(chapters).map((unit, index) => ({
-        ...unit,
-        index,
-      })),
+      units: unitsFromChapters(chapters, hasTimestamps ? segments : undefined).map(
+        (unit, index) => ({
+          ...unit,
+          index,
+        }),
+      ),
       truncated,
     };
   }

@@ -141,6 +141,7 @@ export async function fetchVideoIngestion(
             text: download.text,
             language: candidate.language,
             source: candidate.source,
+            segments: download.segments,
             ...(chapters ? { chapters } : {}),
           },
         };

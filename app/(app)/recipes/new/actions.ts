@@ -129,6 +129,8 @@ export async function saveRecipeDraft(
       ? {
           ...candidate,
           category: candidate.category ?? "other",
+          foodType: candidate.foodType ?? null,
+          isFit: candidate.isFit ?? false,
           waitMinutes: candidate.waitMinutes ?? null,
           servings: hasServings ? candidate.servings : 2,
           servingsEstimated: hasServings
@@ -201,6 +203,8 @@ export async function saveRecipeDraft(
     difficulty: draft.difficulty,
     mealType: draft.mealType,
     dishType: draft.dishType,
+    foodType: draft.foodType,
+    isFit: draft.isFit,
     category: draft.category,
     cookingMethod: draft.cookingMethod,
     mainIngredient: draft.mainIngredient,

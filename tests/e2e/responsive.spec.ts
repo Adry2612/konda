@@ -84,14 +84,14 @@ test("las rutas principales se adaptan a 375, 768 y 1280 px", async ({
   await expect(
     page.getByText("2 recetas nuevas · 0 ya estaban importadas"),
   ).toBeVisible();
-  await page.goto("/");
+  await page.goto("/recetario");
   await waitForHydration(page);
   await page.getByRole("link", { name: /2 pendientes/ }).click();
   await page.getByRole("link", { name: "Tortilla de patatas" }).click();
   const pendingPath = new URL(page.url()).pathname;
 
   const routes: Array<{ label: string; path: string }> = [
-    { label: "biblioteca", path: "/" },
+    { label: "inicio", path: "/" },
     { label: "recetario", path: "/recetario" },
     { label: "detalle de receta", path: `/recipes/${recipeId}` },
     { label: "captura", path: "/recipes/new" },
@@ -120,22 +120,12 @@ test("las rutas principales se adaptan a 375, 768 y 1280 px", async ({
 
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/recetario");
     await waitForHydration(page);
-    await page.getByRole("button", { name: /^Filtrar/ }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
     await expectNoHorizontalOverflow(
       page,
-      `menú de filtros a ${width} px`,
+      `panel de filtros a ${width} px`,
     );
-    expect(
-      await page.getByRole("dialog").evaluate(
-        (element) => element.scrollWidth > element.clientWidth + 1,
-      ),
-      `el menú de filtros desborda a ${width} px`,
-    ).toBe(false);
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toBeHidden();
   }
 
   const anonContext = await browser.newContext({

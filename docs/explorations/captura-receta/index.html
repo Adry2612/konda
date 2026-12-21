@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploración UX · Captura de receta (Konda)</title>
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --accent-ink: #f58a93;
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--accent-ink); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  h1 { margin-top: 12px; font-family: var(--font-display); font-size: 48px; line-height: 1.03; letter-spacing: -0.03em; font-weight: 400; text-wrap: balance; }
+  .lede { margin-top: 14px; max-width: 66ch; font-size: 15px; color: var(--ink-muted); }
+  .note {
+    margin-top: 22px; padding: 12px 14px;
+    border: 1px solid var(--line); border-left: 2px solid var(--accent-ink);
+    border-radius: var(--radius-control); background: var(--surface);
+    font-size: 13px; color: var(--ink-muted);
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .card {
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .letter { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+  .card h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 400; }
+  .card p { font-size: 13px; color: var(--ink-muted); }
+  .card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-muted); }
+  .card li + li { margin-top: 3px; }
+  .open {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; margin-top: auto; padding: 0 16px;
+    border-radius: var(--radius-control); background: var(--ink); color: var(--canvas);
+    font-size: 14px; font-weight: 500; text-decoration: none;
+  }
+  .open:hover { opacity: 0.9; }
+  h2.section { margin-top: 44px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); font-weight: 400; }
+  table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; }
+  td:first-child { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .steps { margin: 10px 0 0; padding-left: 20px; color: var(--ink-muted); font-size: 13px; }
+  .steps li + li { margin-top: 4px; }
+  .table-scroll { overflow-x: auto; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (max-width: 860px) {
+    .wrap { padding: 32px 16px 48px; }
+    h1 { font-size: 36px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    h1 { font-size: 30px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Konda · Exploración Laws of UX</p>
+  <h1>Captura de receta: tres formas de entender el estado de un vistazo</h1>
+  <p class="lede">Uso personal en casa, escritorio como contexto principal. Objetivo: que el estado y la acción principal se comprendan sin leer mucho. Cada archivo es una alternativa HTML independiente con los mismos estados de demostración (origen, extracción, revisión, guardada, duplicado y error).</p>
+
+  <div class="note">Son artefactos de exploración con datos de ejemplo. No son implementación de producción. Abre cada alternativa, recorre sus estados con la barra superior y revisa «Ficha de la alternativa» al final de cada página. No se modifica nada de <code>app/</code>, <code>components/</code> ni <code>messages/</code>.</div>
+
+  <div class="grid">
+    <article class="card">
+      <span class="letter">Alternativa A</span>
+      <h2>Un foco a la vez</h2>
+      <p>Un rail de tres pasos y una única acción principal por estado. En revisión, el detalle de la receta vive en pestañas y la decisión queda fija arriba.</p>
+      <ul>
+        <li>Prioriza: Selective Attention, Cognitive Load, Von Restorff, Doherty, Goal-Gradient.</li>
+        <li>Sacrifica: ver toda la receta de golpe; exige más clics para inspeccionar.</li>
+        <li>Valida: identificación de estado y acción en 5 s; nº de pestañas abiertas.</li>
+      </ul>
+      <a class="open" href="alternativa-a-foco.html">Abrir alternativa A</a>
+    </article>
+
+    <article class="card">
+      <span class="letter">Alternativa B</span>
+      <h2>Mesa de comanda</h2>
+      <p>Hoja de trabajo a la izquierda y panel lateral persistente con el recorrido y la decisión. Todo el borrador está visible, agrupado en regiones numeradas.</p>
+      <ul>
+        <li>Prioriza: Chunking, Law of Common Region, Goal-Gradient, Selective Attention.</li>
+        <li>Sacrifica: simplicidad visual; más scroll y competencia entre hoja y panel.</li>
+        <li>Valida: comprensión del recorrido y de si se ha guardado; tiempo hasta la acción.</li>
+      </ul>
+      <a class="open" href="alternativa-b-mesa.html">Abrir alternativa B</a>
+    </article>
+
+    <article class="card">
+      <span class="letter">Alternativa C</span>
+      <h2>Claro y directo</h2>
+      <p>Un único campo acepta enlace o texto y Konda detecta el tipo. Cada estado es una frase llana; en revisión, un ticket de verificación resume lo esencial y la receta completa queda en un desplegable.</p>
+      <ul>
+        <li>Prioriza: Hick, Tesler, Doherty, Cognitive Load, Von Restorff.</li>
+        <li>Sacrifica: oculta diferencias entre vídeo y texto; la receta completa requiere abrir el desplegable.</li>
+        <li>Valida: tiempo hasta iniciar, errores al pegar, apertura del desplegable antes de guardar.</li>
+      </ul>
+      <a class="open" href="alternativa-c-claro.html">Abrir alternativa C</a>
+    </article>
+  </div>
+
+  <h2 class="section">Comparación breve</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Alternativa</th><th>Leyes que prioriza</th><th>Qué sacrifica</th><th>Hipótesis</th><th>Validación</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A · Un foco a la vez</td>
+          <td>Selective Attention, Cognitive Load, Von Restorff, Doherty, Goal-Gradient</td>
+          <td>Vista completa del borrador; revisar exige cambiar de pestaña</td>
+          <td>Con una sola acción y un rail persistente se identifica antes el estado y lo que hará el botón</td>
+          <td>Test de 5 s de estado/acción, tiempo a la acción correcta, pestañas abiertas antes de decidir</td>
+        </tr>
+        <tr>
+          <td>B · Mesa de comanda</td>
+          <td>Chunking, Law of Common Region, Goal-Gradient, Selective Attention</td>
+          <td>Simplicidad visual; densidad y scroll en la revisión</td>
+          <td>Un panel lateral estable con el recorrido y regiones claras reduce la búsqueda del estado y la acción</td>
+          <td>Comprensión de recorrido y de «¿ya se ha guardado?», tiempo a la acción, recuerdo del aviso</td>
+        </tr>
+        <tr>
+          <td>C · Claro y directo</td>
+          <td>Hick, Tesler, Doherty, Cognitive Load, Von Restorff</td>
+          <td>Un solo campo oculta diferencias vídeo/texto; el detalle queda plegado</td>
+          <td>Menos decisiones al pegar y frases llanas acortan el tiempo hasta actuar y aclaran si ya se guardó</td>
+          <td>Tiempo hasta iniciar extracción, errores al pegar, apertura del desplegable, comprensión a 5 s</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section">Cómo recorrerlas</h2>
+  <ol class="steps">
+    <li>Elige una alternativa y pulsa los estados de la barra superior «Prototipo».</li>
+    <li>Prueba el flujo real de cada una: en Origen pulsa «Extraer receta» y espera a que llegue a Revisión.</li>
+    <li>Prueba también Duplicado y Error: cambian el mensaje y las acciones disponibles.</li>
+    <li>Abre «Ficha de la alternativa» al final de cada página para ver leyes enlazadas, sacrificios y validación.</li>
+  </ol>
+</div>
+</body>
+</html>

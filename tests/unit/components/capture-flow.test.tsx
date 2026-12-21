@@ -44,6 +44,8 @@ const recipe = {
   difficulty: "medium",
   mealType: "dinner",
   dishType: "spoon",
+  foodType: "savory",
+  isFit: false,
   category: "soups",
   cookingMethod: "stew",
   mainIngredient: "Miso",

@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternativa A · Un foco a la vez — Captura de receta (Konda)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-deep: #6b121c;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --on-accent: #0b0b0c;
+    --accent-ink: #f58a93;
+    --tag-amber: #d8c08a;
+    --tag-amber-surface: #332c1f;
+    --tag-blue: #a8c7e8;
+    --tag-blue-surface: #1f2a33;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { color-scheme: dark; }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--accent-ink); }
+  h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Barra de demostración: fuera del producto, solo para explorar estados. */
+  .proto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 20px;
+    background: #0c0c0d;
+    border-bottom: 1px dashed var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .proto-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .proto-states {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .proto-states button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .proto-states button:hover { background: var(--raised); color: var(--ink); }
+  .proto-states button[aria-pressed="true"] {
+    border-color: var(--line);
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .proto-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  .proto-name { margin-left: auto; color: var(--ink); }
+
+  /* Cabecera de la app (simplificada para el prototipo). */
+  .shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 24px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .seal {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-control);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1;
+  }
+  .brand-name { font-family: var(--font-display); font-size: 24px; letter-spacing: -0.02em; }
+  .shell-note { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+
+  .app { max-width: 1120px; margin: 0 auto; padding: 16px 24px 64px; }
+
+  /* Cabecera fija: rail de pasos + barra de decisión (solo en revisión). */
+  .sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin: 0 -24px;
+    padding: 0 24px;
+    background: var(--canvas);
+  }
+
+  .rail { padding: 14px 0 12px; border-bottom: 1px solid var(--line); }
+  .rail ol {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 0;
+    list-style: none;
+  }
+  .rail li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+  .rail .dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .rail .rail-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .rail .rail-sub { margin-top: 2px; font-size: 12px; color: var(--ink-muted); }
+  .rail li[data-status="done"] .dot { border-color: var(--line); background: var(--raised); color: var(--ink); }
+  .rail li[data-status="current"] .dot { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .rail li[data-status="current"] .rail-label { color: var(--ink); }
+  .rail li[data-status="upcoming"] { opacity: 0.7; }
+
+  .decision-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .decision-bar[hidden] { display: none; }
+  .decision-status { min-width: 0; }
+  .decision-title { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .tiny { font-size: 12px; line-height: 1.45; color: var(--ink-muted); }
+  .decision-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* Botones y piezas comunes */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: var(--radius-control);
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), opacity 160ms var(--ease);
+  }
+  .btn-primary { background: var(--ink); color: var(--canvas); }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:disabled { opacity: 0.5; cursor: default; }
+  .btn-secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+  .btn-secondary:hover { background: var(--raised); }
+  .btn-ghost { background: transparent; color: var(--ink-muted); padding: 0 12px; }
+  .btn-ghost:hover { background: var(--raised); color: var(--ink); }
+  .btn-text { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 4px; font-size: 13px; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .count {
+    display: inline-block;
+    margin-left: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  .focus { max-width: 640px; margin: 40px auto 0; }
+  .focus.narrow { max-width: 720px; }
+  .focus h1 {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 42px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .lede { margin-top: 14px; max-width: 54ch; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+
+  .panel {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+
+  .segmented {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--canvas);
+  }
+  .segmented button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+  .segmented button:hover { color: var(--ink); }
+  .segmented button[aria-pressed="true"] { background: var(--raised); color: var(--ink); }
+
+  .field { margin-top: 20px; }
+  .field label { display: block; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .field input, .field textarea {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .field input { min-height: 48px; }
+  .field textarea { min-height: 160px; resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: rgb(161 161 170 / 0.6); }
+  .hint { margin-top: 8px; font-size: 12px; line-height: 1.5; color: var(--ink-muted); }
+
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .form-foot[hidden] { display: none; }
+  .form-foot .btn { min-width: 170px; }
+  .form-foot .tiny { flex: 1 1 220px; min-width: 0; }
+
+  .notice {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--accent);
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+  }
+  .notice[hidden] { display: none; }
+  .notice-title { font-family: var(--font-display); font-size: 24px; line-height: 1.15; letter-spacing: -0.02em; }
+  .notice p + p { margin-top: 6px; }
+  .notice .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  /* Extracción */
+  .state-line { min-height: 1.1em; }
+  .progress-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .bar {
+    height: 4px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: var(--raised);
+    overflow: hidden;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 700ms var(--ease);
+  }
+  .phases { margin-top: 22px; padding: 0; list-style: none; }
+  .phases li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
+  .phases li:first-child { border-top: 0; }
+  .phases .mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+  .phases .phase-name { font-size: 14px; color: var(--ink-muted); }
+  .phases .phase-sub { font-size: 12px; color: var(--ink-muted); }
+  .phases li[data-status="done"] .phase-name { color: var(--ink-muted); }
+  .phases li[data-status="done"] .mark { background: var(--raised); color: var(--ink); }
+  .phases li[data-status="current"] .phase-name { color: var(--ink); font-weight: 500; }
+  .phases li[data-status="current"] .mark { border-color: var(--accent-ink); color: var(--accent-ink); }
+  .phases li[data-status="upcoming"] { opacity: 0.6; }
+  .fallback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .fallback p { font-size: 13px; color: var(--ink-muted); }
+
+  /* Revisión */
+  .review { max-width: 920px; margin: 0 auto; padding-top: 26px; }
+  .warn-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--tag-amber-surface);
+    color: var(--tag-amber);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .warning-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-left: 2px solid var(--tag-amber);
+    border-radius: var(--radius-control);
+    background: var(--tag-amber-surface);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .warning-strip strong { font-family: var(--font-mono); font-weight: 500; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tag-amber); white-space: nowrap; padding-top: 3px; }
+
+  .draft { margin-top: 22px; }
+  .draft h1 {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-size: 48px;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .draft-desc { margin-top: 12px; max-width: 62ch; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    font-size: 11px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .badge-blue { background: var(--tag-blue-surface); color: var(--tag-blue); border-color: transparent; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--line);
+    overflow: hidden;
+  }
+  .stats > div { min-width: 0; padding: 12px 14px; background: var(--surface); }
+  .stats dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .stats dd { margin-top: 3px; font-size: 14px; color: var(--ink); }
+  .stats .stat-strong { font-family: var(--font-display); font-size: 24px; line-height: 1.1; letter-spacing: -0.02em; }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 26px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .tabs button:hover { background: var(--raised); color: var(--ink); }
+  .tabs button[aria-selected="true"] { border-color: var(--line); background: var(--raised); color: var(--ink); }
+
+  .tab-panel { padding-top: 20px; }
+  .tab-panel[hidden] { display: none; }
+  .tab-panel h2 { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); font-weight: 400; }
+  .glance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .glance { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+  .glance ul { margin: 10px 0 0; padding: 0; list-style: none; }
+  .glance li { display: flex; gap: 8px; padding: 6px 0; font-size: 13px; line-height: 1.5; color: var(--ink); }
+  .glance li::before { content: "—"; color: var(--ink-muted); flex: none; }
+  .tab-panel .hint { margin-top: 14px; }
+
+  .ingredient-list { margin: 12px 0 0; padding: 0; list-style: none; max-width: 640px; }
+  .ingredient-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .ingredient-list li:last-child { border-bottom: 0; }
+  .ingredient-list .qty { flex: none; font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); white-space: nowrap; }
+
+  .steps { margin: 12px 0 0; padding: 0; list-style: none; max-width: 680px; counter-reset: step; }
+  .steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.55; }
+  .steps li:last-child { border-bottom: 0; }
+  .steps li::before { counter-increment: step; content: counter(step); font-family: var(--font-mono); font-size: 12px; color: var(--accent-ink); padding-top: 3px; }
+
+  .extra-block + .extra-block { margin-top: 22px; }
+  .extra-block ul { margin: 10px 0 0; padding: 0; list-style: none; max-width: 680px; }
+  .extra-block li { display: flex; gap: 8px; padding: 7px 0; font-size: 14px; line-height: 1.55; }
+  .extra-block li::before { content: "—"; color: var(--ink-muted); flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+  /* Finalizado */
+  .done-copy { margin-top: 14px; font-size: 15px; line-height: 1.6; color: var(--ink-muted); }
+  .done-copy strong { color: var(--ink); font-weight: 500; }
+  .done-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+
+  /* Ficha de la alternativa */
+  .ficha {
+    max-width: 920px;
+    margin: 48px auto 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--canvas);
+    font-size: 13px;
+  }
+  .ficha > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    list-style: none;
+  }
+  .ficha > summary::-webkit-details-marker { display: none; }
+  .ficha > summary::after { content: "+"; color: var(--ink); font-size: 14px; }
+  .ficha[open] > summary::after { content: "−"; }
+  .ficha-body { padding: 4px 18px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); line-height: 1.6; }
+  .ficha-body h3 { margin: 16px 0 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+  .ficha-body ul { margin: 0; padding-left: 18px; }
+  .ficha-body li + li { margin-top: 4px; }
+  .ficha-body a { color: var(--accent-ink); }
+
+  /* Aviso de prototipo */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 80;
+    max-width: min(92vw, 460px);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 13px;
+    transform: translateX(-50%);
+  }
+  .toast[hidden] { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 800px) {
+    .proto-name { margin-left: 0; width: 100%; }
+    .shell { padding: 16px 16px 0; }
+    .app { padding: 12px 16px 48px; }
+    .sticky-top { margin: 0 -16px; padding: 0 16px; }
+    .rail ol { gap: 8px; }
+    .rail .rail-sub { display: none; }
+    .focus { margin-top: 28px; }
+    .focus h1 { font-size: 36px; }
+    .draft h1 { font-size: 36px; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .glance-grid { grid-template-columns: minmax(0, 1fr); }
+    .panel { padding: 18px; }
+    .decision-bar { padding: 10px 0; }
+    .decision-actions { width: 100%; }
+    .decision-actions .btn-primary { flex: 1 1 auto; }
+  }
+
+  @media (max-width: 480px) {
+    .tabs { gap: 2px; }
+    .tabs button { padding: 0 10px; font-size: 13px; }
+  }
+
+  @media (max-width: 420px) {
+    .rail li { gap: 6px; }
+    .rail .dot { width: 22px; height: 22px; }
+    .rail .rail-label { font-size: 10px; letter-spacing: 0.08em; }
+    .focus h1 { font-size: 30px; }
+    .draft h1 { font-size: 30px; }
+    .shell-note { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <span class="proto-tag">Prototipo</span>
+  <span>Konda · Captura de receta · datos de ejemplo</span>
+  <div class="proto-states" role="group" aria-label="Cambiar estado de demostración">
+    <button type="button" data-state="capture" aria-pressed="true">1 · Origen</button>
+    <button type="button" data-state="extracting" aria-pressed="false">2 · Extrayendo</button>
+    <button type="button" data-state="review" aria-pressed="false">3 · Revisión</button>
+    <button type="button" data-state="done" aria-pressed="false">4 · Guardada</button>
+    <span class="proto-sep" aria-hidden="true"></span>
+    <button type="button" data-state="duplicate" aria-pressed="false">Duplicado</button>
+    <button type="button" data-state="error" aria-pressed="false">Error</button>
+  </div>
+  <span class="proto-name">Alternativa A · <strong>Un foco a la vez</strong></span>
+</div>
+
+<header class="shell">
+  <div class="brand">
+    <span class="seal" aria-hidden="true">献</span>
+    <span class="brand-name">Konda</span>
+  </div>
+  <span class="shell-note">Captura</span>
+</header>
+
+<div class="app">
+  <div class="sticky-top">
+    <nav class="rail" aria-label="Progreso de la captura">
+      <ol>
+        <li data-step="1" data-status="current">
+          <span class="dot" aria-hidden="true">1</span>
+          <div><p class="rail-label">Origen</p><p class="rail-sub">Pega el enlace o el texto</p></div>
+        </li>
+        <li data-step="2" data-status="upcoming">
+          <span class="dot" aria-hidden="true">2</span>
+          <div><p class="rail-label">Extracción</p><p class="rail-sub">Konda prepara el borrador</p></div>
+        </li>
+        <li data-step="3" data-status="upcoming">
+          <span class="dot" aria-hidden="true">3</span>
+          <div><p class="rail-label">Revisión</p><p class="rail-sub">Tú decides si se guarda</p></div>
+        </li>
+      </ol>
+    </nav>
+
+    <div class="decision-bar" id="decision-bar" hidden>
+      <div class="decision-status">
+        <p class="decision-title">Borrador listo · aún no está guardado</p>
+        <p class="tiny">Lee lo esencial y decide.</p>
+      </div>
+      <div class="decision-actions">
+        <span class="warn-chip">1 aviso</span>
+        <button class="btn btn-primary" id="save-btn" type="button">Guardar receta</button>
+        <button class="btn btn-ghost" id="discard-btn" type="button">Descartar</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. Origen -->
+    <section data-view="capture" aria-labelledby="capture-title">
+      <div class="focus">
+        <p class="eyebrow">Paso 1 de 3 · Origen</p>
+        <h1 id="capture-title">¿Qué receta quieres guardar?</h1>
+        <p class="lede">Pega el origen y Konda prepara un borrador. Nada se guarda hasta que lo confirmes.</p>
+
+        <form class="panel" id="capture-form" novalidate>
+          <div class="segmented" role="group" aria-label="Origen de la receta">
+            <button type="button" data-mode="url" aria-pressed="true">Desde un vídeo</button>
+            <button type="button" data-mode="text" aria-pressed="false">Desde texto</button>
+          </div>
+
+          <div class="field" data-mode-panel="url">
+            <label for="source-url">URL del vídeo</label>
+            <input id="source-url" name="url" type="url" autocomplete="off" value="https://www.youtube.com/watch?v=ejemplo-lentejas">
+            <p class="hint">Si el vídeo no tiene subtítulos, enviaremos su audio al proveedor de IA para transcribirlo.</p>
+          </div>
+
+          <div class="field" data-mode-panel="text" hidden>
+            <label for="source-text">Receta o transcripción</label>
+            <textarea id="source-text" name="text" placeholder="Pega aquí los ingredientes y los pasos..."></textarea>
+            <p class="hint">El texto se envía al proveedor de IA para estructurarlo.</p>
+          </div>
+
+          <div class="notice" id="notice-duplicate" role="status" hidden>
+            <p class="notice-title">Ese vídeo ya está en tu biblioteca</p>
+            <p class="tiny">Ya guardaste una receta con esta URL: <strong style="color:var(--ink);font-weight:500">Lentejas estofadas con verduras</strong>.</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" data-toast="Prototipo: abriría la receta existente en /recipes/[id].">Abrir la receta existente</button>
+              <button class="btn btn-secondary" type="button" id="continue-anyway">Extraer de todos modos</button>
+            </div>
+          </div>
+
+          <div class="notice" id="notice-error" role="alert" hidden>
+            <p class="notice-title">No pudimos leer ese vídeo</p>
+            <p class="tiny">Puede ser privado o no estar disponible. Prueba con otro enlace o pega el texto de la receta.</p>
+            <div class="actions">
+              <button class="btn btn-primary" type="button" id="retry-btn">Reintentar</button>
+              <button class="btn btn-secondary" type="button" id="use-text-btn">Usar texto</button>
+            </div>
+          </div>
+
+          <div class="form-foot" id="form-foot">
+            <button class="btn btn-primary" type="submit">Extraer receta</button>
+            <p class="tiny">La clave de IA se guarda solo en este navegador.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. Extrayendo -->
+    <section data-view="extracting" aria-labelledby="extract-title" hidden>
+      <div class="focus narrow">
+        <p class="eyebrow">Paso 2 de 3 · Extracción</p>
+        <h1 class="state-line" id="extract-title" aria-live="polite">Transcribiendo el audio</h1>
+        <p class="lede" id="extract-sub">Parte 2 de 4. Esto puede tardar hasta dos minutos; no cierres esta pestaña.</p>
+
+        <div class="panel">
+          <div class="progress-head">
+            <span>Preparando tu receta</span>
+            <span id="extract-pct">55 %</span>
+          </div>
+          <div class="bar" id="extract-bar" role="progressbar" aria-label="Progreso de la extracción" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55">
+            <span id="extract-fill" style="width:55%"></span>
+          </div>
+
+          <ol class="phases" id="extract-phases">
+            <li data-phase="0">
+              <span class="mark" aria-hidden="true">1</span>
+              <div><p class="phase-name">Leer el origen</p><p class="phase-sub">Buscando transcripción y descripción del vídeo.</p></div>
+            </li>
+            <li data-phase="1">
+              <span class="mark" aria-hidden="true">2</span>
+              <div><p class="phase-name">Transcribir el audio</p><p class="phase-sub">Solo si el vídeo no trae subtítulos.</p></div>
+            </li>
+            <li data-phase="2">
+              <span class="mark" aria-hidden="true">3</span>
+              <div><p class="phase-name">Estructurar la receta</p><p class="phase-sub">Ingredientes, pasos, tiempos y raciones.</p></div>
+            </li>
+            <li data-phase="3">
+              <span class="mark" aria-hidden="true">4</span>
+              <div><p class="phase-name">Revisar el resultado</p><p class="phase-sub">Comprobando que no falte nada.</p></div>
+            </li>
+          </ol>
+
+          <div class="fallback">
+            <p>¿Tarda demasiado o el vídeo da problemas?</p>
+            <button class="btn btn-ghost" type="button" id="fallback-text">Pegar el texto de la receta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Revisión -->
+    <section data-view="review" aria-labelledby="review-title" hidden>
+      <div class="review">
+        <div class="warning-strip" role="status">
+          <strong>Aviso</strong>
+          <span>Parte del vídeo no se pudo procesar. Las recetas encontradas siguen disponibles.</span>
+        </div>
+
+        <article class="draft">
+          <header>
+            <p class="eyebrow">Borrador extraído</p>
+            <h1 id="review-title">Lentejas estofadas con verduras</h1>
+            <p class="draft-desc">Guiso de cuchara de toda la vida: lentejas pardinas con zanahoria, puerro y un toque de pimentón dulce. Aún mejor al día siguiente.</p>
+            <div class="tags">
+              <span class="badge badge-blue">Guiso</span>
+              <span class="badge">Almuerzo</span>
+              <span class="badge">Vegetariana</span>
+              <span class="badge">Económica</span>
+              <span class="badge">Sin gluten</span>
+            </div>
+          </header>
+
+          <dl class="stats">
+            <div><dt>Tiempo total</dt><dd class="stat-strong">50 min</dd></div>
+            <div><dt>Raciones</dt><dd class="stat-strong">4</dd></div>
+            <div><dt>Dificultad</dt><dd>Fácil</dd></div>
+            <div><dt>Preparación / cocción</dt><dd>15 + 35 min</dd></div>
+          </dl>
+
+          <div class="tabs" role="tablist" aria-label="Secciones del borrador">
+            <button type="button" role="tab" id="tab-resumen" aria-controls="panel-resumen" aria-selected="true">Resumen</button>
+            <button type="button" role="tab" id="tab-ingredientes" aria-controls="panel-ingredientes" aria-selected="false" tabindex="-1">Ingredientes <span class="count">10</span></button>
+            <button type="button" role="tab" id="tab-pasos" aria-controls="panel-pasos" aria-selected="false" tabindex="-1">Pasos <span class="count">6</span></button>
+            <button type="button" role="tab" id="tab-extras" aria-controls="panel-extras" aria-selected="false" tabindex="-1">Extras <span class="count">4</span></button>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-resumen" aria-labelledby="tab-resumen">
+            <div class="glance-grid">
+              <div class="glance">
+                <h2>Para decidir</h2>
+                <ul>
+                  <li>10 ingredientes y 6 pasos detectados.</li>
+                  <li>1 aviso de extracción marcado arriba.</li>
+                  <li>Origen: vídeo de ejemplo (YouTube).</li>
+                  <li>Macros orientativos estimados.</li>
+                </ul>
+              </div>
+              <div class="glance">
+                <h2>Antes de empezar</h2>
+                <ul>
+                  <li>Lava y escurre las lentejas.</li>
+                  <li>Pela y corta las verduras en dados.</li>
+                  <li>Ten la olla y la cuchara a mano.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="hint">Abre Ingredientes, Pasos o Extras si quieres revisar el detalle antes de guardar.</p>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-ingredientes" aria-labelledby="tab-ingredientes" hidden>
+            <h2>Ingredientes · 4 raciones</h2>
+            <ul class="ingredient-list">
+              <li><span>Lentejas pardinas</span><span class="qty">300 g</span></li>
+              <li><span>Zanahorias</span><span class="qty">2 uds</span></li>
+              <li><span>Puerro</span><span class="qty">1 ud</span></li>
+              <li><span>Cebolla</span><span class="qty">1 ud</span></li>
+              <li><span>Dientes de ajo</span><span class="qty">2 uds</span></li>
+              <li><span>Patata</span><span class="qty">1 ud</span></li>
+              <li><span>Pimentón dulce</span><span class="qty">1 cdta</span></li>
+              <li><span>Aceite de oliva</span><span class="qty">2 cdas</span></li>
+              <li><span>Laurel</span><span class="qty">1 hoja</span></li>
+              <li><span>Sal</span><span class="qty">Al gusto</span></li>
+            </ul>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-pasos" aria-labelledby="tab-pasos" hidden>
+            <h2>Pasos · 6</h2>
+            <ol class="steps">
+              <li>Sofríe la cebolla, el puerro y el ajo en el aceite a fuego medio durante 8 minutos.</li>
+              <li>Añade la zanahoria y la patata y rehoga 3 minutos más.</li>
+              <li>Incorpora el pimentón, remueve rápido y añade las lentejas y el laurel.</li>
+              <li>Cubre con agua caliente hasta dos dedos por encima y cuece a fuego suave.</li>
+              <li>Cocina 30–35 minutos, removiendo de vez en cuando y añadiendo agua si lo pide.</li>
+              <li>Ajusta de sal al final y deja reposar 5 minutos tapado.</li>
+            </ol>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-extras" aria-labelledby="tab-extras" hidden>
+            <div class="extra-block">
+              <h2>Utensilios</h2>
+              <div class="chips">
+                <span class="badge">Olla grande</span><span class="badge">Cuchara de madera</span><span class="badge">Cuchillo</span><span class="badge">Tabla</span>
+              </div>
+            </div>
+            <div class="extra-block">
+              <h2>Consejos</h2>
+              <ul>
+                <li>Si te gusta más espeso, chafa un poco de patata contra la pared de la olla al final.</li>
+                <li>El pimentón se quema rápido: aparta la olla del fuego antes de añadirlo.</li>
+              </ul>
+            </div>
+            <div class="extra-block">
+              <h2>Macros orientativos</h2>
+              <ul>
+                <li>Por ración: 385 kcal · 21 g proteína · 58 g carbohidratos · 8 g grasa.</li>
+              </ul>
+              <p class="hint">Estimados a partir de los ingredientes.</p>
+            </div>
+            <div class="extra-block">
+              <h2>Origen</h2>
+              <ul>
+                <li>Vídeo de ejemplo (YouTube) · <a href="#" data-toast="Prototipo: abriría el vídeo de origen en una pestaña nueva.">Ver origen</a></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Guardada -->
+    <section data-view="done" aria-labelledby="done-title" hidden>
+      <div class="focus narrow">
+        <p class="eyebrow">Recetas revisadas</p>
+        <h1 id="done-title">Receta guardada</h1>
+        <div class="panel">
+          <p class="done-copy"><strong>1 guardada · 0 descartadas.</strong><br>«Lentejas estofadas con verduras» ya está en tu biblioteca.</p>
+          <div class="done-actions">
+            <button class="btn btn-primary" type="button" data-toast="Prototipo: iría a la biblioteca (/).">Ir a la biblioteca</button>
+            <button class="btn btn-ghost" type="button" id="again-btn">Procesar otra receta</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <details class="ficha">
+      <summary>Ficha de la alternativa A · leyes, sacrificios y validación</summary>
+      <div class="ficha-body">
+        <h3>Leyes priorizadas</h3>
+        <ul>
+          <li><a href="https://lawsofux.com/selective-attention/" target="_blank" rel="noreferrer">Selective Attention</a> — una acción principal por estado; el resto pasa a segundo plano.</li>
+          <li><a href="https://lawsofux.com/cognitive-load/" target="_blank" rel="noreferrer">Cognitive Load</a> — la revisión se divide en pestañas para no mostrar todo el borrador a la vez.</li>
+          <li><a href="https://lawsofux.com/von-restorff-effect/" target="_blank" rel="noreferrer">Von Restorff Effect</a> — «Extraer receta» / «Guardar receta» es el único botón relleno.</li>
+          <li><a href="https://lawsofux.com/doherty-threshold/" target="_blank" rel="noreferrer">Doherty Threshold</a> — fases nombradas, barra con valor y salida a texto mientras se espera.</li>
+          <li><a href="https://lawsofux.com/goal-gradient-effect/" target="_blank" rel="noreferrer">Goal-Gradient Effect</a> — rail de tres pasos que marca lo completado y lo que falta.</li>
+        </ul>
+        <h3>Qué sacrifica</h3>
+        <ul>
+          <li>El detalle de la receta queda detrás de pestañas: revisar todo exige más clics.</li>
+          <li>Se pierde la vista de documento completo que hoy ofrece la revisión.</li>
+          <li>Si un aviso no se replica en la barra superior, una pestaña podría ocultarlo; por eso el aviso se muestra fijo.</li>
+        </ul>
+        <h3>Hipótesis</h3>
+        <p>Con una sola acción principal y un rail persistente, la persona identifica en segundos en qué paso está y qué hará el botón principal, a costa de más clics para inspeccionar el detalle.</p>
+        <h3>Validación propuesta</h3>
+        <p>Test de 5 segundos tras entrar en Revisión: «¿En qué punto está Konda y qué hace el botón principal?». Comparar aciertos, tiempo hasta pulsar la acción correcta y nº de pestañas abiertas antes de guardar o descartar frente a B y C. Observar también si el aviso se recuerda sin abrir pestañas.</p>
+      </div>
+    </details>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var PHASES = [
+    { label: "Buscando la transcripción del vídeo", name: "Leer el origen", value: 30 },
+    { label: "Transcribiendo el audio", name: "Transcribir el audio", value: 55 },
+    { label: "Estructurando ingredientes y pasos", name: "Estructurar la receta", value: 78 },
+    { label: "Revisando el resultado", name: "Revisar el resultado", value: 95 }
+  ];
+
+  var RAIL_BY_VIEW = {
+    capture: ["current", "upcoming", "upcoming"],
+    extracting: ["done", "current", "upcoming"],
+    review: ["done", "done", "current"],
+    done: ["done", "done", "done"]
+  };
+
+  var currentView = "capture";
+  var timers = [];
+  var toastTimer = null;
+
+  var views = document.querySelectorAll("[data-view]");
+  var railItems = document.querySelectorAll(".rail li");
+  var decisionBar = document.getElementById("decision-bar");
+  var stateButtons = document.querySelectorAll("[data-state]");
+
+  function clearTimers() {
+    timers.forEach(function (id) { clearTimeout(id); });
+    timers = [];
+  }
+
+  function setRail(view) {
+    var statuses = RAIL_BY_VIEW[view] || RAIL_BY_VIEW.capture;
+    railItems.forEach(function (item, index) {
+      var status = statuses[index];
+      item.setAttribute("data-status", status);
+      var dot = item.querySelector(".dot");
+      if (dot) dot.textContent = status === "done" ? "✓" : String(index + 1);
+    });
+  }
+
+  function showToast(message) {
+    var toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2600);
+  }
+
+  function setMode(mode) {
+    document.querySelectorAll("[data-mode]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-mode") === mode ? "true" : "false");
+    });
+    document.querySelectorAll("[data-mode-panel]").forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-mode-panel") !== mode;
+    });
+  }
+
+  function clearNotices() {
+    document.getElementById("notice-duplicate").hidden = true;
+    document.getElementById("notice-error").hidden = true;
+    document.getElementById("form-foot").hidden = false;
+  }
+
+  function show(view) {
+    currentView = view;
+    clearTimers();
+
+    var mapped = view === "duplicate" || view === "error" ? "capture" : view;
+    views.forEach(function (section) {
+      section.hidden = section.getAttribute("data-view") !== mapped;
+    });
+
+    setRail(mapped);
+    decisionBar.hidden = mapped !== "review";
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === view ? "true" : "false");
+    });
+
+    clearNotices();
+    if (view === "duplicate") {
+      setMode("url");
+      document.getElementById("notice-duplicate").hidden = false;
+      document.getElementById("form-foot").hidden = true;
+    }
+    if (view === "error") {
+      setMode("url");
+      document.getElementById("notice-error").hidden = false;
+      document.getElementById("form-foot").hidden = true;
+    }
+    if (view === "extracting") {
+      startExtraction(0);
+    }
+    if (view === "review") {
+      selectTab("tab-resumen");
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function renderPhase(index, startIndex) {
+    var title = document.getElementById("extract-title");
+    var sub = document.getElementById("extract-sub");
+    var pct = document.getElementById("extract-pct");
+    var fill = document.getElementById("extract-fill");
+    var bar = document.getElementById("extract-bar");
+    var phase = PHASES[index];
+
+    title.textContent = phase.label;
+    sub.textContent = "Paso " + (index + 1) + " de " + PHASES.length + " · Esto puede tardar hasta dos minutos; no cierres esta pestaña.";
+    pct.textContent = phase.value + " %";
+    fill.style.width = phase.value + "%";
+    bar.setAttribute("aria-valuenow", String(phase.value));
+    bar.setAttribute("aria-valuetext", phase.label);
+
+    document.querySelectorAll("#extract-phases li").forEach(function (item) {
+      var i = Number(item.getAttribute("data-phase"));
+      var status = i < index ? "done" : i === index ? "current" : "upcoming";
+      item.setAttribute("data-status", status);
+      var mark = item.querySelector(".mark");
+      if (mark) mark.textContent = status === "done" ? "✓" : String(i + 1);
+    });
+  }
+
+  function startExtraction(startIndex) {
+    clearTimers();
+    var index = typeof startIndex === "number" ? startIndex : 0;
+    renderPhase(index, startIndex);
+
+    function step() {
+      if (index >= PHASES.length - 1) {
+        timers.push(setTimeout(function () { show("review"); }, 900));
+        return;
+      }
+      timers.push(setTimeout(function () {
+        index += 1;
+        renderPhase(index);
+        step();
+      }, 1400));
+    }
+    step();
+  }
+
+  // Pestañas de revisión
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+
+  function selectTab(id, focus) {
+    tabs.forEach(function (tab) {
+      var selected = tab.id === id;
+      tab.setAttribute("aria-selected", selected ? "true" : "false");
+      tab.tabIndex = selected ? 0 : -1;
+      var panel = document.getElementById(tab.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !selected;
+      if (selected && focus) tab.focus();
+    });
+  }
+
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { selectTab(tab.id); });
+    tab.addEventListener("keydown", function (event) {
+      var next = null;
+      if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+      if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+      if (event.key === "Home") next = tabs[0];
+      if (event.key === "End") next = tabs[tabs.length - 1];
+      if (next) {
+        event.preventDefault();
+        selectTab(next.id, true);
+      }
+    });
+  });
+
+  // Controles del prototipo
+  stateButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      show(button.getAttribute("data-state"));
+    });
+  });
+
+  document.querySelectorAll("[data-mode]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      setMode(button.getAttribute("data-mode"));
+      clearNotices();
+    });
+  });
+
+  document.getElementById("capture-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var mode = document.querySelector('[data-mode][aria-pressed="true"]').getAttribute("data-mode");
+    show("extracting");
+    if (mode === "text") {
+      clearTimers();
+      startExtraction(2);
+    }
+  });
+
+  document.getElementById("continue-anyway").addEventListener("click", function () { show("extracting"); });
+  document.getElementById("retry-btn").addEventListener("click", function () { show("extracting"); });
+  document.getElementById("use-text-btn").addEventListener("click", function () {
+    clearNotices();
+    setMode("text");
+  });
+  document.getElementById("fallback-text").addEventListener("click", function () {
+    show("capture");
+    setMode("text");
+    var text = document.getElementById("source-text");
+    if (!text.value.trim()) {
+      text.value = "Lentejas estofadas con verduras\n\nIngredientes: 300 g de lentejas pardinas, 2 zanahorias, 1 puerro, 1 cebolla, 2 dientes de ajo, 1 patata, 1 cucharadita de pimentón dulce, 2 cucharadas de aceite de oliva, 1 hoja de laurel y sal.\n\nPasos: sofríe las verduras, añade el pimentón y las lentejas, cubre de agua y cocina 30–35 minutos.";
+    }
+  });
+
+  document.getElementById("save-btn").addEventListener("click", function () { show("done"); });
+  document.getElementById("discard-btn").addEventListener("click", function () {
+    show("capture");
+    showToast("Borrador descartado. No se ha guardado nada.");
+  });
+  document.getElementById("again-btn").addEventListener("click", function () { show("capture"); });
+
+  document.querySelectorAll("[data-toast]").forEach(function (el) {
+    el.addEventListener("click", function (event) {
+      event.preventDefault();
+      showToast(el.getAttribute("data-toast"));
+    });
+  });
+
+  // Estado inicial
+  show("capture");
+  setMode("url");
+})();
+</script>
+</body>
+</html>

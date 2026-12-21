@@ -60,6 +60,8 @@ const draft = {
   difficulty: "easy",
   mealType: "lunch",
   dishType: "quick",
+  foodType: "savory",
+  isFit: false,
   category: "eggs",
   cookingMethod: "pan",
   mainIngredient: "Patata",

@@ -8,9 +8,8 @@ test("los selectores reservan espacio para el chevron a 375 y 1280 px", async ({
 
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/recetario");
     await waitForHydration(page);
-    await page.getByRole("button", { name: /^Filtrar/ }).click();
 
     const selects = page.locator("select");
     await expect(selects).toHaveCount(3);
@@ -35,14 +34,11 @@ test("los selectores reservan espacio para el chevron a 375 y 1280 px", async ({
         document.documentElement.clientWidth,
     );
     expect(overflow, `Desbordamiento a ${width} px`).toBe(false);
-
-    await page.keyboard.press("Escape");
   }
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/recetario");
   await waitForHydration(page);
-  await page.getByRole("button", { name: /^Filtrar/ }).click();
 
   await page.getByLabel("Buscar").focus();
   await page.keyboard.press("Tab");

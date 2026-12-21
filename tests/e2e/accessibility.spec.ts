@@ -499,12 +499,16 @@ test("las vistas principales se mantienen accesibles a 375 y 1280 px", async ({
 
     await page.goto("/");
     await waitForHydration(page);
-    await page.getByRole("button", { name: /^Filtrar/ }).click();
+    await page
+      .locator('section[aria-labelledby^="day-"]')
+      .getByRole("button", { name: /Añadir receta/ })
+      .first()
+      .click();
     await expect(page.getByRole("dialog")).toBeVisible();
 
     expect(
       await seriousViolations(page),
-      `Violaciones en el menú de filtros a ${width} px`,
+      `Violaciones en el selector de receta a ${width} px`,
     ).toEqual([]);
 
     await page.keyboard.press("Escape");

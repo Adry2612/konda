@@ -13,7 +13,7 @@ import {
 import { cn } from "@/lib/cn";
 
 const items = [
-  { href: "/", labelKey: "library", icon: BookOpen, match: ["/", "/recipes"] },
+  { href: "/", labelKey: "home", icon: BookOpen, match: ["/", "/recipes"] },
   {
     href: "/recetario",
     labelKey: "recipeBook",

@@ -4,7 +4,7 @@ import { signIn } from "./helpers/auth";
 test("la navegación marca la sección activa", async ({ page }) => {
   await signIn(page, "nav");
 
-  await expect(page.getByRole("link", { name: "Biblioteca" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Inicio" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -19,6 +19,12 @@ test("la navegación marca la sección activa", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Despensa", level: 1 }),
   ).toBeVisible();
+
+  await page.goto("/recipes/new");
+  await expect(page.getByRole("link", { name: "Inicio" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 test("el idioma cambia sin recargar y persiste al recargar", async ({ page }) => {
@@ -38,9 +44,9 @@ test("el idioma cambia sin recargar y persiste al recargar", async ({ page }) =>
     page.getByRole("heading", { name: "Settings", level: 1 }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Library" }).click();
+  await page.getByRole("link", { name: "Home" }).click();
   await expect(
-    page.getByRole("heading", { name: "Library", level: 1 }),
+    page.getByRole("heading", { name: "Your week", level: 1 }),
   ).toBeVisible();
 
   await page.reload();

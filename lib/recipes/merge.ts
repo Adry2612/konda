@@ -5,6 +5,7 @@ import { normalizeTips } from "@/lib/recipes/tips";
 import type { DishCategory } from "@/lib/recipes/categories";
 import {
   recipeDraftSchema,
+  type FoodType,
   type RecipeDraft,
   type RecipeFragment,
   type RecipeIngredient,
@@ -38,6 +39,8 @@ type Accumulated = {
   difficulty: RecipeDraft["difficulty"] | null;
   mealType: RecipeDraft["mealType"] | null;
   dishType: RecipeDraft["dishType"] | null;
+  foodType: FoodType | null;
+  isFit: boolean | null;
   category: DishCategory | null;
   cookingMethod: RecipeDraft["cookingMethod"] | null;
   mainIngredient: string | null;
@@ -223,6 +226,8 @@ function mergeFragment(target: Accumulated, fragment: RecipeFragment): void {
   target.difficulty ??= fragment.difficulty;
   target.mealType ??= fragment.mealType;
   target.dishType ??= fragment.dishType;
+  target.foodType ??= fragment.foodType;
+  target.isFit ??= fragment.isFit;
   target.category ??= fragment.category;
   target.cookingMethod ??= fragment.cookingMethod;
   target.mainIngredient ??= fragment.mainIngredient;
@@ -254,6 +259,7 @@ function mergeFragment(target: Accumulated, fragment: RecipeFragment): void {
       stepPositions.push(existing + 1);
       target.steps[existing] = {
         ...target.steps[existing],
+        startSeconds: target.steps[existing].startSeconds ?? step.startSeconds,
         temperatures: mergeTemperatures(
           target.steps[existing].temperatures,
           step.temperatures,
@@ -265,6 +271,7 @@ function mergeFragment(target: Accumulated, fragment: RecipeFragment): void {
     target.steps.push({
       instruction: step.instruction.trim(),
       durationSeconds: step.durationSeconds,
+      startSeconds: step.startSeconds,
       temperatures: mergeTemperatures([], step.temperatures),
     });
     stepPositions.push(target.steps.length);
@@ -343,6 +350,8 @@ function finalize(
     difficulty: accumulated.difficulty ?? "medium",
     mealType: accumulated.mealType ?? defaultMealType(category),
     dishType: accumulated.dishType ?? "quick",
+    foodType: accumulated.foodType,
+    isFit: accumulated.isFit ?? false,
     category,
     cookingMethod: accumulated.cookingMethod ?? "other",
     mainIngredient:
@@ -407,6 +416,8 @@ export function mergeRecipeFragments(
         difficulty: null,
         mealType: null,
         dishType: null,
+        foodType: null,
+        isFit: null,
         category: null,
         cookingMethod: null,
         mainIngredient: null,

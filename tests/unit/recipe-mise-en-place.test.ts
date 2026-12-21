@@ -14,6 +14,8 @@ function draft(overrides: Partial<RecipeDraft> = {}): RecipeDraft {
     difficulty: "easy",
     mealType: "lunch",
     dishType: "quick",
+    foodType: null,
+    isFit: false,
     category: "eggs",
     cookingMethod: "pan",
     mainIngredient: "Huevo",
@@ -27,8 +29,8 @@ function draft(overrides: Partial<RecipeDraft> = {}): RecipeDraft {
       },
     ],
     steps: [
-      { instruction: "Bate los huevos.", durationSeconds: null, temperatures: [] },
-      { instruction: "Cuaja la tortilla.", durationSeconds: 300, temperatures: [] },
+      { instruction: "Bate los huevos.", durationSeconds: null, startSeconds: null, temperatures: [] },
+      { instruction: "Cuaja la tortilla.", durationSeconds: 300, startSeconds: null, temperatures: [] },
     ],
     miseEnPlace: null,
     tags: [],
@@ -55,10 +57,10 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Mise en place: pela la cebolla; corta el pollo.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
-          { instruction: "Fríe el pollo.", durationSeconds: null, temperatures: [] },
+          { instruction: "Fríe el pollo.", durationSeconds: null, startSeconds: null, temperatures: [] },
         ],
       }),
     );
@@ -76,10 +78,10 @@ describe("normalizeMiseEnPlace", () => {
           steps: [
             {
               instruction: `${label}: pela las patatas.`,
-              durationSeconds: null,
+              durationSeconds: null, startSeconds: null,
               temperatures: [],
             },
-            { instruction: "Cuaja.", durationSeconds: null, temperatures: [] },
+            { instruction: "Cuaja.", durationSeconds: null, startSeconds: null, temperatures: [] },
           ],
         }),
       );
@@ -95,10 +97,10 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Preparación: pela la cebolla.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
-          { instruction: "Cuaja.", durationSeconds: null, temperatures: [] },
+          { instruction: "Cuaja.", durationSeconds: null, startSeconds: null, temperatures: [] },
         ],
       }),
     );
@@ -113,10 +115,10 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Prepara la masa y déjala reposar.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
-          { instruction: "Hornea.", durationSeconds: null, temperatures: [] },
+          { instruction: "Hornea.", durationSeconds: null, startSeconds: null, temperatures: [] },
         ],
       }),
     );
@@ -132,10 +134,10 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Mise en place: corta el pollo.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
-          { instruction: "Fríe.", durationSeconds: null, temperatures: [] },
+          { instruction: "Fríe.", durationSeconds: null, startSeconds: null, temperatures: [] },
         ],
       }),
     );
@@ -150,7 +152,7 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Mise en place: pela la cebolla.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
         ],
@@ -167,10 +169,10 @@ describe("normalizeMiseEnPlace", () => {
         steps: [
           {
             instruction: "Mise en place",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
-          { instruction: "Cuaja.", durationSeconds: null, temperatures: [] },
+          { instruction: "Cuaja.", durationSeconds: null, startSeconds: null, temperatures: [] },
         ],
       }),
     );

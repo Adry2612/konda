@@ -84,6 +84,7 @@ export default async function CookPage({
       id: step.id,
       instruction: step.instruction,
       durationSeconds: step.durationSeconds,
+      startSeconds: step.startSeconds,
       temperatures: step.temperatures,
     })),
     styled: recipe.styled,

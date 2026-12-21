@@ -7,11 +7,11 @@
   },
   "nav": {
     "label": "Main navigation",
-    "library": "Library",
     "pantry": "Pantry",
     "settings": "Settings",
     "recipeBook": "Recipe book",
-    "glossary": "Glossary"
+    "glossary": "Glossary",
+    "home": "Home"
   },
   "language": {
     "label": "Language",
@@ -49,6 +49,67 @@
     "guestStarting": "Creating session",
     "guestHint": "The guest session is tied to this browser. If you sign out, its data cannot be recovered."
   },
+  "home": {
+    "eyebrow": "Home",
+    "title": "Your week",
+    "subtitle": "What's on today and what's coming.",
+    "todayTitle": "Today",
+    "todayEmptyTitle": "Nothing planned for today",
+    "todayEmptyBody": "Pick one of your latest recipes or add it to the week plan.",
+    "recentTitle": "Latest recipes",
+    "emptyTitle": "No recipes yet",
+    "emptyBody": "Paste a YouTube URL or recipe text and Konda turns it into a structured card.",
+    "newRecipe": "New recipe"
+  },
+  "mealPlanner": {
+    "title": "Week plan",
+    "weekOf": "Week of {date}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "currentWeek": "Current week",
+    "today": "Today",
+    "emptySlot": "No recipes",
+    "addRecipe": "Add recipe",
+    "addToSlot": "Add recipe to {meal} on {day}",
+    "removeRecipe": "Remove {title} from the plan",
+    "pickerTitle": "Pick a recipe",
+    "pickerHint": "Search your saved recipes.",
+    "pickerPlaceholder": "Title or ingredient",
+    "pickerAction": "Search",
+    "minutes": "{count} min",
+    "pickerEmpty": "No recipes match.",
+    "close": "Close",
+    "errors": {
+      "unauthorized": "Sign in to plan your week.",
+      "invalid_input": "The entry could not be saved.",
+      "recipe_not_found": "That recipe is no longer available.",
+      "save_failed": "The plan could not be saved. Try again."
+    }
+  },
+  "filters": {
+    "filtersLabel": "Filters",
+    "filtersAction": "Filter",
+    "filtersHint": "Pick a category and adjust the rest.",
+    "closeFilters": "Close filters",
+    "applyFilters": "Apply filters",
+    "categoryCoverAlt": "Cover image for {category}",
+    "removeFilter": "Remove filter {label}",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Title or ingredient",
+    "activeFilters": "Active filters",
+    "clearFilters": "Clear filters",
+    "mealLabel": "Time of day",
+    "mealAny": "Any time",
+    "foodLabel": "Food type",
+    "fitLabel": "Fit recipes",
+    "dishLabel": "Style",
+    "dishAny": "Any style",
+    "timeLabel": "Max time",
+    "timeAny": "No limit",
+    "timeOption": "{count} min",
+    "categoryLabel": "Category",
+    "categoryAny": "All categories"
+  },
   "library": {
     "eyebrow": "Service",
     "title": "Library",
@@ -60,40 +121,27 @@
     "thumbnailAlt": "Cover image for {title}",
     "cardTime": "{count} min",
     "cardServings": "{count} servings",
-    "searchLabel": "Search",
-    "searchPlaceholder": "Title or ingredient",
-    "filtersLabel": "Filters",
-    "filtersAction": "Filter",
-    "filtersHint": "Pick a category and adjust the rest.",
-    "closeFilters": "Close filters",
-    "applyFilters": "Apply filters",
-    "categoryCoverAlt": "Cover image for {category}",
-    "removeFilter": "Remove filter {label}",
-    "pendingLink": "{count, plural, =0 {Pending} one {# pending} other {# pending}}",
-    "mealLabel": "Meal type",
-    "mealAny": "Any time",
     "meal": {
       "breakfast": "Breakfast",
       "lunch": "Lunch",
       "dinner": "Dinner",
       "snack": "Snack"
     },
-    "dishLabel": "Style",
-    "dishAny": "Any style",
+    "food": {
+      "sweet": "Sweet",
+      "savory": "Savory",
+      "baking": "Pastry",
+      "sauce": "Sauces",
+      "bread": "Bread",
+      "drink": "Drink"
+    },
     "dish": {
       "spoon": "Stew",
       "quick": "Quick",
       "gourmet": "Gourmet"
     },
-    "timeLabel": "Max time",
-    "timeAny": "No limit",
-    "timeOption": "{count} min",
-    "activeFilters": "Active filters",
-    "clearFilters": "Clear filters",
     "noResultsTitle": "No recipes match",
     "noResultsBody": "Try another term or remove a filter.",
-    "categoryLabel": "Category",
-    "categoryAny": "All categories",
     "category": {
       "rice": "Rice",
       "pasta": "Pasta",
@@ -522,6 +570,15 @@
       "dinner": "Dinner",
       "snack": "Snack"
     },
+    "foodType": {
+      "sweet": "Sweet",
+      "savory": "Savory",
+      "baking": "Pastry",
+      "sauce": "Sauces",
+      "bread": "Bread",
+      "drink": "Drink"
+    },
+    "fit": "Fit",
     "cookingMethod": {
       "oven": "Oven",
       "pan": "Pan",
@@ -592,12 +649,20 @@
   "recipeBook": {
     "eyebrow": "Recipe book",
     "title": "Recipe book",
-    "subtitle": "All your recipes grouped by dish type.",
-    "indexLabel": "Recipe book categories",
+    "subtitle": "Choose a dish type or search for a recipe.",
     "count": "{count, plural, one {# recipe} other {# recipes}}",
     "emptyTitle": "No recipes yet",
-    "emptyBody": "Once you save your first recipe it will appear here, grouped by dish type.",
-    "emptyAction": "Add the first recipe"
+    "emptyBody": "Once you save your first recipe it will appear here.",
+    "emptyAction": "Add the first recipe",
+    "promptTitle": "Choose a dish type",
+    "promptBody": "Pick a category or search for a recipe to browse your collection.",
+    "backToBook": "Back to the recipe book",
+    "subtitleFilters": "Explore your collection by dish type, meal and style.",
+    "noResultsTitle": "No recipes match",
+    "noResultsBody": "Try another term or remove a filter.",
+    "clearFilters": "Clear filters",
+    "pendingLink": "{count, plural, =0 {Pending} one {# pending} other {# pending}}",
+    "newRecipe": "New recipe"
   },
   "pairings": {
     "title": "To pair with",

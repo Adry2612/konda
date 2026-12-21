@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { DishCategory } from "../../../lib/recipes/categories";
+import type { FoodType } from "../../../lib/schemas/recipe";
 
 function readLocalEnv(): Record<string, string> {
   try {
@@ -46,6 +47,8 @@ export type SeedRecipe = {
   difficulty: "easy" | "medium" | "hard";
   mealType: "breakfast" | "lunch" | "dinner" | "snack";
   dishType: "spoon" | "quick" | "gourmet";
+  foodType?: FoodType | null;
+  isFit?: boolean;
   category?: DishCategory;
   tags: string[];
   sourceUrl?: string | null;
@@ -95,6 +98,8 @@ export async function seedRecipe(
     difficulty: recipe.difficulty,
     mealType: recipe.mealType,
     dishType: recipe.dishType,
+    foodType: recipe.foodType ?? null,
+    isFit: recipe.isFit ?? false,
     category: recipe.category ?? "other",
     cookingMethod: recipe.cookingMethod ?? null,
     mainIngredient: recipe.mainIngredient ?? null,

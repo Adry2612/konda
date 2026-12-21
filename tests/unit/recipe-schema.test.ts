@@ -16,6 +16,8 @@ const validDraft = {
   difficulty: "medium",
   mealType: "dinner",
   dishType: "spoon",
+  foodType: "savory",
+  isFit: false,
   category: "soups",
   cookingMethod: "stew",
   mainIngredient: "Miso",
@@ -117,6 +119,35 @@ describe("RecipeDraft", () => {
     expect(
       recipeDraftSchema.safeParse({ ...validDraft, category: "pizza" }).success,
     ).toBe(false);
+  });
+
+  it("rechaza un tipo de comida fuera de la lista", () => {
+    expect(
+      recipeDraftSchema.safeParse({ ...validDraft, foodType: "picante" })
+        .success,
+    ).toBe(false);
+  });
+
+  it("acepta una receta sin tipo de comida y la deja sin marcar fit", () => {
+    const result = recipeDraftSchema.safeParse({
+      ...validDraft,
+      foodType: null,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.foodType).toBeNull();
+      expect(result.data.isFit).toBe(false);
+    }
+  });
+
+  it("acepta una receta marcada como fit", () => {
+    const result = recipeDraftSchema.safeParse({ ...validDraft, isFit: true });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.isFit).toBe(true);
+    }
   });
 
   it("rechaza un paso de ingrediente menor que uno", () => {

@@ -4,6 +4,7 @@ import type { DishCategory } from "@/lib/recipes/categories";
 import { capitalizeIngredientName } from "@/lib/recipes/format";
 import type {
   CookingMethod,
+  FoodType,
   RecipeMacros,
   RecipeTemperature,
   StyledRecipe,
@@ -32,7 +33,23 @@ function isCookingMethod(value: unknown): value is CookingMethod {
   );
 }
 
-type DbRecipe = {
+const FOOD_TYPES: readonly FoodType[] = [
+  "sweet",
+  "savory",
+  "baking",
+  "sauce",
+  "bread",
+  "drink",
+];
+
+function isFoodType(value: unknown): value is FoodType {
+  return (
+    typeof value === "string" &&
+    (FOOD_TYPES as readonly string[]).includes(value)
+  );
+}
+
+export type DbRecipe = {
   id: string;
   title: string;
   description: string | null;
@@ -45,6 +62,8 @@ type DbRecipe = {
   meal_type: string;
   dish_type: string;
   category: DishCategory;
+  food_type: string | null;
+  is_fit: boolean | null;
   cooking_method: string | null;
   main_ingredient: string | null;
   equipment: string[] | null;
@@ -76,6 +95,7 @@ type DbStep = {
   position: number;
   instruction: string;
   duration_seconds: number | null;
+  start_seconds: number | null;
   temperatures: unknown;
 };
 
@@ -91,6 +111,8 @@ export type RecipeSummary = {
   mealType: string;
   dishType: string;
   category: DishCategory;
+  foodType: FoodType | null;
+  isFit: boolean;
   cookingMethod: CookingMethod | null;
   mainIngredient: string | null;
   tags: string[];
@@ -123,6 +145,7 @@ export type RecipeDetail = RecipeSummary & {
     id: string;
     instruction: string;
     durationSeconds: number | null;
+    startSeconds: number | null;
     temperatures: RecipeTemperature[];
   }>;
 };
@@ -194,7 +217,7 @@ function toCoverCredit(raw: unknown): CoverCredit | null {
     : null;
 }
 
-function toSummary(row: DbRecipe): RecipeSummary {
+export function toSummary(row: DbRecipe): RecipeSummary {
   return {
     id: row.id,
     title: row.title,
@@ -207,6 +230,8 @@ function toSummary(row: DbRecipe): RecipeSummary {
     mealType: row.meal_type,
     dishType: row.dish_type,
     category: row.category ?? "other",
+    foodType: isFoodType(row.food_type) ? row.food_type : null,
+    isFit: row.is_fit ?? false,
     cookingMethod: isCookingMethod(row.cooking_method)
       ? row.cooking_method
       : null,
@@ -264,6 +289,8 @@ export async function listRecipes(
     meal_filter: filters.mealType,
     dish_filter: filters.dishType,
     max_minutes: filters.maxMinutes,
+    food_filter: filters.foodType,
+    fit_filter: filters.isFit ? true : null,
   };
 
   // Se envía solo cuando hace falta para no romper con una base sin migrar.
@@ -272,6 +299,24 @@ export async function listRecipes(
   }
 
   const { data, error } = await supabase.rpc("list_recipes", args);
+
+  if (error || !data) {
+    return [];
+  }
+
+  return (data as DbRecipe[]).map(toSummary);
+}
+
+export async function listRecentRecipes(
+  limit = 6,
+): Promise<RecipeSummary[]> {
+  const supabase = await createClient();
+  const bounded = Math.min(Math.max(Math.trunc(limit) || 1, 1), 24);
+  const { data, error } = await supabase
+    .from("recipes")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(bounded);
 
   if (error || !data) {
     return [];
@@ -314,6 +359,7 @@ export async function getRecipe(id: string): Promise<RecipeDetail | null> {
       id: step.id,
       instruction: step.instruction,
       durationSeconds: step.duration_seconds,
+      startSeconds: step.start_seconds,
       temperatures: parseTemperatures(step.temperatures),
     }));
 
