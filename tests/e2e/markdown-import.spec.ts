@@ -124,6 +124,12 @@ test("importa varias recetas y revisa una después", async ({ page }) => {
     page.getByAltText("Portada de Tortilla de patatas"),
   ).toBeVisible();
 
+  await page.goto("/recetario");
+  await waitForHydration(page);
+  await expect(
+    page.getByRole("link", { name: /1 pendiente/ }),
+  ).toBeVisible();
+
   await page.goto("/recipes/pending");
   await waitForHydration(page);
   await expect(page.getByText("Croquetas")).toBeVisible();
@@ -145,8 +151,13 @@ test("importa sin clave y permite revisar más tarde", async ({ page }) => {
   await expect(
     page.getByText("2 recetas nuevas · 0 ya estaban importadas"),
   ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Ver recetas pendientes/ }),
+  ).toHaveCount(0);
 
-  await page.getByRole("link", { name: /Ver recetas pendientes/ }).click();
+  await page.goto("/recetario");
+  await waitForHydration(page);
+  await page.getByRole("link", { name: /2 pendientes/ }).click();
   await page.getByRole("link", { name: "Tortilla de patatas" }).click();
 
   await expect(page.getByText("Falta tu clave de IA")).toBeVisible();

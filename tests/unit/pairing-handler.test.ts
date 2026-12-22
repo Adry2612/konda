@@ -40,6 +40,8 @@ function recipe(): RecipeDetail {
     difficulty: "easy",
     mealType: "lunch",
     dishType: "quick",
+    foodType: null,
+    isFit: false,
     category: "eggs",
     cookingMethod: "pan",
     mainIngredient: "Huevo",
@@ -69,7 +71,7 @@ function recipe(): RecipeDetail {
       {
         id: "s1",
         instruction: "Cuaja la tortilla.",
-        durationSeconds: null,
+        durationSeconds: null, startSeconds: null,
         temperatures: [],
       },
     ],

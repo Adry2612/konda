@@ -12,13 +12,16 @@ export default async function LoginPage({
 }) {
   const { next = "/", error } = await searchParams;
   const t = await getTranslations("auth");
+  const emailEnabled = process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true";
 
   const initialError =
     error === "expired"
       ? t("errors.expiredLink")
       : error === "missing_code"
         ? t("errors.missingCode")
-        : null;
+        : error === "oauth"
+          ? t("errors.oauth")
+          : null;
 
   return (
     <div className="w-full max-w-md">
@@ -28,7 +31,7 @@ export default async function LoginPage({
           className="size-16 rounded-[12px]"
           height={64}
           priority
-          src="/konda-logo.png"
+          src="/konda-red.png"
           width={64}
         />
         <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
@@ -38,12 +41,16 @@ export default async function LoginPage({
           {t("title")}
         </h1>
         <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-muted">
-          {t("subtitle")}
+          {t(emailEnabled ? "subtitle" : "subtitleGoogle")}
         </p>
       </header>
 
       <Card className="mt-8 p-6 sm:p-8">
-        <LoginForm initialError={initialError} nextPath={next} />
+        <LoginForm
+          emailEnabled={emailEnabled}
+          initialError={initialError}
+          nextPath={next}
+        />
       </Card>
     </div>
   );

@@ -44,6 +44,8 @@ const recipe = {
   difficulty: "medium",
   mealType: "dinner",
   dishType: "spoon",
+  foodType: "savory",
+  isFit: false,
   category: "soups",
   cookingMethod: "stew",
   mainIngredient: "Miso",
@@ -79,10 +81,10 @@ function storeCredentials() {
   );
 }
 
-function renderFlow(pendingCount = 0) {
+function renderFlow() {
   return render(
     <NextIntlClientProvider locale="es" messages={es}>
-      <CaptureFlow pendingCount={pendingCount} />
+      <CaptureFlow />
     </NextIntlClientProvider>,
   );
 }
@@ -182,7 +184,7 @@ describe("CaptureFlow", () => {
       truncated: false,
       items: [],
     });
-    const { container } = renderFlow(3);
+    const { container } = renderFlow();
 
     await userEvent.click(screen.getByRole("button", { name: "Desde texto" }));
     await userEvent.type(
@@ -214,8 +216,8 @@ describe("CaptureFlow", () => {
       screen.getByText("2 recetas nuevas · 0 ya estaban importadas"),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Ver recetas pendientes (3)" }),
-    ).toHaveAttribute("href", "/recipes/pending");
+      screen.queryByRole("link", { name: /Ver recetas pendientes/ }),
+    ).not.toBeInTheDocument();
     expect(mocks.refresh).toHaveBeenCalled();
   });
 

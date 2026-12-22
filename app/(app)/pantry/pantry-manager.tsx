@@ -3,12 +3,20 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { IngredientCombobox } from "@/components/pantry/ingredient-combobox";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
+import type { IngredientHistoryItem } from "@/lib/ingredients/suggestions";
 import type { PantryItem } from "@/lib/pantry/queries";
 import { addPantryItem, deletePantryItem, updatePantryItem } from "./actions";
 
-export function PantryManager({ items }: { items: PantryItem[] }) {
+export function PantryManager({
+  items,
+  history,
+}: {
+  items: PantryItem[];
+  history: IngredientHistoryItem[];
+}) {
   const t = useTranslations("pantry");
   const router = useRouter();
   const [name, setName] = useState("");
@@ -98,22 +106,14 @@ export function PantryManager({ items }: { items: PantryItem[] }) {
 
       <form className="mt-4 space-y-3" onSubmit={handleAdd}>
         <div className="grid gap-3 sm:grid-cols-[1fr_5rem_5rem]">
-          <div className="space-y-1.5">
-            <label
-              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted"
-              htmlFor="pantry-name"
-            >
-              {t("nameLabel")}
-            </label>
-            <input
-              autoComplete="off"
-              className="h-10 w-full rounded-control border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-muted/60"
-              id="pantry-name"
-              onChange={(event) => setName(event.target.value)}
-              placeholder={t("namePlaceholder")}
-              value={name}
-            />
-          </div>
+          <IngredientCombobox
+            history={history}
+            id="pantry-name"
+            label={t("nameLabel")}
+            onChange={setName}
+            placeholder={t("namePlaceholder")}
+            value={name}
+          />
 
           <div className="space-y-1.5">
             <label

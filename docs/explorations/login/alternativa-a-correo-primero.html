@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternativa A · Correo primero — Acceso (Konda)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --accent-ink: #f58a93;
+    --on-accent: #0b0b0c;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--accent-ink); }
+  h1, h2, h3, p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Barra de demostración: fuera del producto, solo para explorar estados. */
+  .proto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 10px 20px;
+    background: #0c0c0d;
+    border-bottom: 1px dashed var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .proto-tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .proto-states { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .proto-states button {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .proto-states button:hover { background: var(--raised); color: var(--ink); }
+  .proto-states button[aria-pressed="true"] { border-color: var(--line); background: var(--raised); color: var(--ink); }
+  .proto-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  .proto-name { margin-left: auto; color: var(--ink); }
+  .proto-name strong { font-weight: 500; }
+
+  /* Pantalla de acceso (prototipo). */
+  .stage {
+    display: grid;
+    place-items: center;
+    min-height: calc(100dvh - 54px);
+    padding: 48px 20px 64px;
+  }
+  .auth { width: 100%; max-width: 420px; }
+  .brand-header { text-align: left; }
+  .logo { display: block; width: 56px; height: 56px; border-radius: 12px; }
+  .eyebrow {
+    margin-top: 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  h1 {
+    margin-top: 12px;
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .lede { margin-top: 12px; max-width: 38ch; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+
+  .card {
+    margin-top: 28px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .stack { display: grid; gap: 18px; }
+  .field { display: grid; gap: 8px; min-width: 0; }
+  .field label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--canvas);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color 160ms var(--ease);
+  }
+  .input::placeholder { color: color-mix(in srgb, var(--ink-muted) 60%, transparent); }
+  .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .input[aria-invalid="true"] { border-color: var(--accent); }
+  .help { font-size: 12px; line-height: 1.5; color: var(--ink-muted); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .btn-primary { background: var(--ink); color: var(--canvas); }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+  .btn-secondary:hover { background: var(--raised); }
+  .btn-ghost { background: transparent; color: var(--ink-muted); padding-inline: 12px; }
+  .btn-ghost:hover { background: var(--raised); color: var(--ink); }
+  .btn .icon { flex: none; width: 18px; height: 18px; }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+  .divider::before, .divider::after { content: ""; height: 1px; flex: 1; background: var(--line); }
+  .divider span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .alert {
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 700ms linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Estado de correo enviado: el final del flujo pesa más que el formulario. */
+  .sent { text-align: center; }
+  .sent-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .sent-icon svg { width: 22px; height: 22px; }
+  .sent h2 { margin-top: 18px; font-family: var(--font-display); font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+  .sent-body { margin-top: 10px; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+  .sent-hint { margin-top: 14px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; color: var(--ink-muted); }
+  .alt-actions { display: grid; gap: 10px; margin-top: 24px; }
+
+  .back-link {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-align: left;
+  }
+  .back-link:hover { color: var(--ink); }
+  .panel-title { margin-top: 12px; font-family: var(--font-display); font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+  .panel-text { margin: 8px 0 20px; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+  .code-input { font-family: var(--font-mono); font-size: 18px; letter-spacing: 0.24em; text-align: center; }
+  .code-note { min-height: 20px; margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--accent-ink); }
+
+  /* Invitado: fuera de la tarjeta para no competir con el correo. */
+  .guest-region { margin-top: 22px; text-align: center; }
+  .guest-region .btn { width: auto; }
+  .guest-hint { margin: 6px auto 0; max-width: 36ch; font-size: 12px; line-height: 1.55; color: var(--ink-muted); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 80;
+    max-width: min(92vw, 460px);
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background: var(--raised);
+    color: var(--ink);
+    font-size: 13px;
+    transform: translateX(-50%);
+  }
+
+  /* Ficha de la alternativa */
+  .ficha {
+    max-width: 920px;
+    margin: 16px auto 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--canvas);
+    font-size: 13px;
+  }
+  .ficha > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 0 18px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    list-style: none;
+  }
+  .ficha > summary::-webkit-details-marker { display: none; }
+  .ficha > summary::after { content: "+"; color: var(--ink); font-size: 14px; }
+  .ficha[open] > summary::after { content: "−"; }
+  .ficha-body { padding: 4px 18px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); line-height: 1.6; }
+  .ficha-body h3 { margin: 16px 0 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+  .ficha-body ul { margin: 0; padding-left: 18px; }
+  .ficha-body li + li { margin-top: 4px; }
+  .ficha-body a { color: var(--accent-ink); }
+  .ficha-nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 18px 18px; font-family: var(--font-mono); font-size: 11px; }
+  .ficha-nav a { color: var(--ink-muted); }
+  .ficha-nav a:hover { color: var(--ink); }
+
+  @media (max-width: 480px) {
+    .stage { padding: 32px 16px 48px; }
+    .card { padding: 20px; }
+    h1 { font-size: 30px; }
+    .proto-name { margin-left: 0; width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <span class="proto-tag">Prototipo</span>
+  <span>Konda · Acceso · datos de ejemplo</span>
+  <div class="proto-states" role="group" aria-label="Cambiar estado de demostración">
+    <button type="button" data-state="idle" aria-pressed="true">Inicio</button>
+    <button type="button" data-state="sending" aria-pressed="false">Enviando</button>
+    <button type="button" data-state="sent" aria-pressed="false">Enlace enviado</button>
+    <button type="button" data-state="code" aria-pressed="false">Código</button>
+    <span class="proto-sep" aria-hidden="true"></span>
+    <button type="button" data-state="error-google" aria-pressed="false">Error Google</button>
+    <button type="button" data-state="error-email" aria-pressed="false">Error correo</button>
+  </div>
+  <span class="proto-name">Alternativa A · <strong>Correo primero</strong></span>
+</div>
+
+<main class="stage">
+  <div class="auth">
+    <header class="brand-header">
+      <img class="logo" src="../../../public/konda-red.png" alt="Konda" width="56" height="56">
+      <p class="eyebrow">Acceso</p>
+      <h1>La cocina empieza aquí</h1>
+      <p class="lede">Entra con tu correo. Si lo prefieres, también puedes usar Google o probar sin cuenta.</p>
+    </header>
+
+    <section class="card" aria-label="Acceso a Konda">
+      <p class="alert" id="alert" role="alert" hidden></p>
+
+      <div data-panel="idle">
+        <form class="stack" id="email-form" novalidate>
+          <div class="field">
+            <label for="email">Correo electrónico</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com" required aria-describedby="email-help">
+            <p class="help" id="email-help">Te enviaremos un enlace de acceso de un solo uso. Sin contraseñas.</p>
+          </div>
+          <button class="btn btn-primary" id="email-submit" type="submit">Enviar enlace de acceso</button>
+        </form>
+
+        <div class="divider" aria-hidden="true"><span>o</span></div>
+
+        <button class="btn btn-secondary" id="google-button" type="button">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303C33.654 32.657 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+            <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+            <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+            <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+          </svg>
+          <span id="google-label">Continuar con Google</span>
+        </button>
+      </div>
+
+      <div data-panel="sent" hidden>
+        <div class="sent" aria-live="polite">
+          <div class="sent-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="m3.5 7 8.5 6 8.5-6"/>
+            </svg>
+          </div>
+          <h2>Revisa tu correo</h2>
+          <p class="sent-body">Si ese correo puede acceder, recibirás un enlace de un solo uso en los próximos minutos.</p>
+          <p class="sent-hint">El enlace caduca y solo funciona una vez.</p>
+          <div class="alt-actions">
+            <button class="btn btn-secondary" id="another-button" type="button">Solicitar otro enlace</button>
+            <button class="btn btn-ghost" id="to-code" type="button">Prefiero introducir un código</button>
+          </div>
+        </div>
+      </div>
+
+      <div data-panel="code" hidden>
+        <button class="back-link" id="code-back" type="button">← Volver a la confirmación</button>
+        <h2 class="panel-title">Entra con el código</h2>
+        <p class="panel-text">Si el correo incluye un código de 6 dígitos, escríbelo aquí.</p>
+        <form class="stack" id="code-form" novalidate>
+          <div class="field">
+            <label for="code">Código de 6 dígitos</label>
+            <input class="input code-input" id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+          </div>
+          <button class="btn btn-primary" type="submit">Entrar con código</button>
+        </form>
+        <p class="code-note" id="code-note" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <footer class="guest-region">
+      <button class="btn btn-ghost" id="guest-button" type="button">Probar sin cuenta</button>
+      <p class="guest-hint">La sesión de invitado queda ligada a este navegador. Si cierras sesión, no podrás recuperar sus datos.</p>
+    </footer>
+  </div>
+</main>
+
+<details class="ficha">
+  <summary>Ficha de la alternativa A · leyes, sacrificios y validación</summary>
+  <div class="ficha-body">
+    <h3>Intención y escenario</h3>
+    <p>El correo es la vía fiable ahora mismo y ocupa la acción principal. Google sigue visible como alternativa de un clic debajo del divisor, y el invitado vive fuera de la tarjeta para no competir con el acceso. El estado de enviado y el de código son pantallas de cierre cuidadas; los errores aparecen arriba del formulario sin cambiar de pantalla.</p>
+    <h3>Leyes priorizadas</h3>
+    <ul>
+      <li><a href="https://lawsofux.com/hicks-law/" target="_blank" rel="noreferrer">Hick's Law</a> — hay una acción principal clara (enviar enlace) y las alternativas quedan en un nivel visual inferior, para reducir el tiempo de decisión inicial.</li>
+      <li><a href="https://lawsofux.com/fittss-law/" target="_blank" rel="noreferrer">Fitts's Law</a> — campo y botones ocupan todo el ancho con 44 px mínimos de alto y están cerca del pulgar en móvil.</li>
+      <li><a href="https://lawsofux.com/law-of-common-region/" target="_blank" rel="noreferrer">Law of Common Region</a> — el formulario y Google comparten la tarjeta; el invitado queda en otra región visual y se entiende como una decisión distinta.</li>
+      <li><a href="https://lawsofux.com/peak-end-rule/" target="_blank" rel="noreferrer">Peak-End Rule</a> — la confirmación de envío y el estado de código tienen una composición propia, con el correo como último momento del flujo.</li>
+      <li><a href="https://lawsofux.com/doherty-threshold/" target="_blank" rel="noreferrer">Doherty Threshold</a> — al pulsar se deshabilita el botón y aparece «Enviando enlace» con indicador inmediato; no hay espera muda.</li>
+    </ul>
+    <h3>Qué sacrifica</h3>
+    <ul>
+      <li>Google deja de ser el primer botón: quien entra siempre con Google debe recorrer el formulario de correo con la mirada (coste frente a Jakob's Law).</li>
+      <li>El formulario de correo ocupa más altura en móvil que un botón único.</li>
+      <li>El camino de código añade una pantalla más; solo se muestra tras pedir el enlace y pulsar «Prefiero introducir un código».</li>
+    </ul>
+    <h3>Hipótesis</h3>
+    <p>Si el correo es ahora la vía fiable, ponerlo como acción principal y dejar Google como alternativa visible reducirá la duda inicial y la recuperación tras un fallo de Google, a costa de un pequeño coste para quien ya tiene el hábito de entrar con Google.</p>
+    <h3>Validación propuesta</h3>
+    <p>Comparar A, B y C con una tarea «Entra en Konda con tu correo» y otra «Entra con Google» en móvil (375 px) y escritorio (1280 px). Medir tiempo hasta la primera acción, método elegido, finalización, recuperación tras un error de Google y preferencia declarada. Si la mayoría de personas vuelve a entrar con Google, revisar la jerarquía hacia C.</p>
+  </div>
+  <nav class="ficha-nav" aria-label="Otras alternativas">
+    <a href="index.html">Volver al índice de exploración</a>
+    <a href="alternativa-b-dos-caminos.html">Ver alternativa B</a>
+    <a href="alternativa-c-clasico.html">Ver alternativa C</a>
+  </nav>
+</details>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var panels = document.querySelectorAll("[data-panel]");
+  var stateButtons = document.querySelectorAll("[data-state]");
+  var alertEl = document.getElementById("alert");
+  var emailForm = document.getElementById("email-form");
+  var emailInput = document.getElementById("email");
+  var emailSubmit = document.getElementById("email-submit");
+  var googleButton = document.getElementById("google-button");
+  var googleLabel = document.getElementById("google-label");
+  var guestButton = document.getElementById("guest-button");
+  var codeForm = document.getElementById("code-form");
+  var codeInput = document.getElementById("code");
+  var codeNote = document.getElementById("code-note");
+  var toast = document.getElementById("toast");
+  var timers = [];
+  var toastTimer = null;
+  var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function clearTimers() {
+    timers.forEach(function (id) { clearTimeout(id); });
+    timers = [];
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2800);
+  }
+
+  function clearAlert() {
+    alertEl.hidden = true;
+    alertEl.textContent = "";
+    emailInput.removeAttribute("aria-invalid");
+  }
+
+  function showAlert(message, invalidInput) {
+    alertEl.textContent = message;
+    alertEl.hidden = false;
+    if (invalidInput) invalidInput.setAttribute("aria-invalid", "true");
+  }
+
+  function resetControls() {
+    emailSubmit.disabled = false;
+    emailSubmit.textContent = "Enviar enlace de acceso";
+    googleButton.disabled = false;
+    googleLabel.textContent = "Continuar con Google";
+    codeInput.removeAttribute("aria-invalid");
+    codeNote.textContent = "";
+  }
+
+  function setPanel(name) {
+    panels.forEach(function (panel) {
+      panel.hidden = panel.getAttribute("data-panel") !== name;
+    });
+  }
+
+  function setState(state) {
+    clearTimers();
+    clearAlert();
+    resetControls();
+    emailInput.value = "";
+
+    if (state === "sent") {
+      setPanel("sent");
+    } else if (state === "code") {
+      setPanel("code");
+      codeInput.focus();
+    } else {
+      setPanel("idle");
+      if (state === "sending") {
+        emailInput.value = "cocinera@ejemplo.com";
+        emailSubmit.disabled = true;
+        googleButton.disabled = true;
+        emailSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando enlace';
+      } else if (state === "error-google") {
+        showAlert("No se pudo iniciar sesión con Google. Inténtalo de nuevo.");
+      } else if (state === "error-email") {
+        emailInput.value = "cocinera@";
+        showAlert("Escribe un correo con un formato válido.", emailInput);
+      }
+    }
+
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === state ? "true" : "false");
+    });
+  }
+
+  stateButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setState(button.getAttribute("data-state"));
+    });
+  });
+
+  function startEmailSending() {
+    clearAlert();
+    emailSubmit.disabled = true;
+    googleButton.disabled = true;
+    emailSubmit.innerHTML = '<span class="spinner" aria-hidden="true"></span>Enviando enlace';
+    timers.push(setTimeout(function () {
+      resetControls();
+      setPanel("sent");
+      stateButtons.forEach(function (button) {
+        button.setAttribute("aria-pressed", button.getAttribute("data-state") === "sent" ? "true" : "false");
+      });
+    }, 900));
+  }
+
+  emailForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    clearAlert();
+    var email = emailInput.value.trim();
+    if (!EMAIL_PATTERN.test(email)) {
+      showAlert("Escribe un correo con un formato válido.", emailInput);
+      emailInput.focus();
+      return;
+    }
+    startEmailSending();
+  });
+
+  googleButton.addEventListener("click", function () {
+    clearAlert();
+    googleButton.disabled = true;
+    googleLabel.textContent = "Conectando con Google";
+    timers.push(setTimeout(function () {
+      googleButton.disabled = false;
+      googleLabel.textContent = "Continuar con Google";
+      showToast("Prototipo: aquí se abriría la pantalla de Google.");
+    }, 700));
+  });
+
+  document.getElementById("another-button").addEventListener("click", function () {
+    setState("idle");
+    emailInput.focus();
+  });
+
+  document.getElementById("to-code").addEventListener("click", function () {
+    setState("code");
+  });
+
+  document.getElementById("code-back").addEventListener("click", function () {
+    setState("sent");
+  });
+
+  codeInput.addEventListener("input", function () {
+    codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6);
+    codeInput.removeAttribute("aria-invalid");
+    codeNote.textContent = "";
+  });
+
+  codeForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!/^\d{6}$/.test(codeInput.value)) {
+      codeInput.setAttribute("aria-invalid", "true");
+      codeNote.textContent = "Escribe los 6 dígitos del código.";
+      codeInput.focus();
+      return;
+    }
+    codeInput.removeAttribute("aria-invalid");
+    codeNote.textContent = "Código válido. En la app real entrarías en Konda.";
+  });
+
+  guestButton.addEventListener("click", function () {
+    showToast("Prototipo: aquí se iniciaría la sesión de invitado.");
+  });
+})();
+</script>
+</body>
+</html>

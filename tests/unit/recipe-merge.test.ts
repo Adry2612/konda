@@ -21,6 +21,8 @@ function fragment(
     difficulty: null,
     mealType: null,
     dishType: null,
+    foodType: null,
+    isFit: null,
     category: null,
     cookingMethod: null,
     mainIngredient: null,
@@ -72,7 +74,7 @@ describe("mergeRecipeFragments", () => {
             },
           ],
           steps: [
-            { instruction: "Pela y corta las patatas.", durationSeconds: null },
+            { instruction: "Pela y corta las patatas.", durationSeconds: null, startSeconds: null},
           ],
         }),
         fragment("Tortilla de patatas", {
@@ -86,8 +88,8 @@ describe("mergeRecipeFragments", () => {
             },
           ],
           steps: [
-            { instruction: "Bate los huevos.", durationSeconds: null },
-            { instruction: "Cuaja la tortilla.", durationSeconds: 300 },
+            { instruction: "Bate los huevos.", durationSeconds: null, startSeconds: null},
+            { instruction: "Cuaja la tortilla.", durationSeconds: 300, startSeconds: null},
           ],
         }),
       ],
@@ -119,7 +121,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Pela las patatas.", durationSeconds: null }],
+          steps: [{ instruction: "Pela las patatas.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("La tortilla de patatas", {
           ingredients: [
@@ -131,7 +133,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Bate los huevos.", durationSeconds: null }],
+          steps: [{ instruction: "Bate los huevos.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       source,
@@ -154,7 +156,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Cuaja.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("Ensalada César", {
           ingredients: [
@@ -166,7 +168,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Mezcla.", durationSeconds: null }],
+          steps: [{ instruction: "Mezcla.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       source,
@@ -191,7 +193,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Pela.", durationSeconds: null }],
+          steps: [{ instruction: "Pela.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("Tortilla", {
           ingredients: [
@@ -203,7 +205,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: 1,
             },
           ],
-          steps: [{ instruction: "Corta.", durationSeconds: null }],
+          steps: [{ instruction: "Corta.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       source,
@@ -232,10 +234,10 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Cuaja la tortilla.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja la tortilla.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("Tortilla", {
-          steps: [{ instruction: "Cuaja la tortilla.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja la tortilla.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       source,
@@ -258,7 +260,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Cuaja.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       source,
@@ -280,7 +282,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Cuaja.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja.", durationSeconds: null, startSeconds: null}],
         }),
       ],
       { sourceUrl: null, sourceKind: "text" },
@@ -318,7 +320,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Hornea.", durationSeconds: null }],
+          steps: [{ instruction: "Hornea.", durationSeconds: null, startSeconds: null}],
           macros: {
             kcal: 150,
             protein: 20,
@@ -379,7 +381,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Hornea.", durationSeconds: null }],
+          steps: [{ instruction: "Hornea.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("Pollo al horno", {
           tags: ["quick", "vegetarian"],
@@ -407,7 +409,7 @@ describe("mergeRecipeFragments", () => {
               firstStep: null,
             },
           ],
-          steps: [{ instruction: "Cuaja.", durationSeconds: null }],
+          steps: [{ instruction: "Cuaja.", durationSeconds: null, startSeconds: null}],
         }),
         fragment("Tortilla", {
           miseEnPlace: ["pela las patatas", "Calienta el aceite"],
@@ -439,7 +441,7 @@ describe("mergeRecipeFragments", () => {
           steps: [
             {
               instruction: "Fríe el pollo.",
-              durationSeconds: null,
+              durationSeconds: null, startSeconds: null,
               temperatures: [
                 { celsius: 170, context: "oil", source: "suggested" },
                 { celsius: 70, context: "internal", source: "suggested" },
@@ -451,7 +453,7 @@ describe("mergeRecipeFragments", () => {
           steps: [
             {
               instruction: "Fríe el pollo.",
-              durationSeconds: null,
+              durationSeconds: null, startSeconds: null,
               temperatures: [
                 { celsius: 180, context: "oil", source: "recipe" },
                 { celsius: 200, context: "oven", source: "recipe" },

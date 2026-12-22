@@ -123,18 +123,24 @@ Las animaciones SHALL limitarse a transformaciones y opacidad, con transiciones 
 
 ### Requirement: Marca Konda
 
-El sistema SHALL mostrar la marca Konda con sus logotipos oficiales: el logotipo principal como icono de la aplicación y de la pestaña, y la variante roja en el encabezado del armazón autenticado, siempre con una etiqueta accesible que la identifique.
+El sistema SHALL usar el sello rojo oficial de Konda como logotipo en el icono de la aplicación y de la pestaña, en la pantalla de acceso y en el encabezado del armazón autenticado, siempre con una etiqueta accesible que lo identifique. MUST NOT usar la variante oscura como icono de la aplicación ni como logo de la pantalla de acceso.
 
 #### Scenario: Sello en el encabezado
 
 - **WHEN** se muestra el encabezado autenticado
-- **THEN** aparece el logotipo rojo junto al nombre Konda
+- **THEN** aparece el sello rojo junto al nombre Konda
 - **AND** el enlace de inicio conserva un nombre accesible
 
 #### Scenario: Icono de la aplicación
 
 - **WHEN** se abre Konda en una pestaña o se añade a la pantalla de inicio
-- **THEN** se usa el logotipo principal como favicon e icono
+- **THEN** se usa el sello rojo como favicon e icono
+
+#### Scenario: Sello en el acceso
+
+- **WHEN** se muestra la pantalla de acceso
+- **THEN** aparece el sello rojo como logotipo de Konda
+- **AND** la imagen tiene un nombre accesible
 
 #### Scenario: Sello decorativo repetido
 

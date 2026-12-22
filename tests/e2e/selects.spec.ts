@@ -8,13 +8,13 @@ test("los selectores reservan espacio para el chevron a 375 y 1280 px", async ({
 
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/recetario");
     await waitForHydration(page);
 
     const selects = page.locator("select");
-    await expect(selects).toHaveCount(4);
+    await expect(selects).toHaveCount(3);
 
-    for (let index = 0; index < 4; index += 1) {
+    for (let index = 0; index < 3; index += 1) {
       const select = selects.nth(index);
       const padding = await select.evaluate((node) =>
         Number.parseFloat(getComputedStyle(node).paddingRight),
@@ -37,12 +37,11 @@ test("los selectores reservan espacio para el chevron a 375 y 1280 px", async ({
   }
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
+  await page.goto("/recetario");
   await waitForHydration(page);
 
   await page.getByLabel("Buscar").focus();
   await page.keyboard.press("Tab");
 
-  const focused = page.locator("select:focus");
-  await expect(focused).toHaveCount(1);
+  await expect(page.locator('button[aria-pressed]:focus')).toHaveCount(1);
 });

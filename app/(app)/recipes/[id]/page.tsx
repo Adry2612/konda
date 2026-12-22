@@ -56,7 +56,10 @@ export default async function RecipePage({
 
   const totalMinutes = activeMinutes(recipe);
   const hasClassification =
-    recipe.cookingMethod !== null || recipe.mainIngredient !== null;
+    recipe.cookingMethod !== null ||
+    recipe.mainIngredient !== null ||
+    recipe.foodType !== null ||
+    recipe.isFit;
   const videoSource = recipe.sourceUrl
     ? videoSourceFromUrl(recipe.sourceUrl)
     : null;
@@ -131,6 +134,14 @@ export default async function RecipePage({
                       <Badge tone="neutral">
                         {t(`mealType.${recipe.mealType}`)}
                       </Badge>
+                      {recipe.foodType !== null ? (
+                        <Badge tone="neutral">
+                          {t(`foodType.${recipe.foodType}`)}
+                        </Badge>
+                      ) : null}
+                      {recipe.isFit ? (
+                        <Badge tone="neutral">{t("fit")}</Badge>
+                      ) : null}
                       {recipe.mainIngredient ? (
                         <Badge tone="neutral">{recipe.mainIngredient}</Badge>
                       ) : null}

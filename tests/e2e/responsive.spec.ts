@@ -84,12 +84,14 @@ test("las rutas principales se adaptan a 375, 768 y 1280 px", async ({
   await expect(
     page.getByText("2 recetas nuevas · 0 ya estaban importadas"),
   ).toBeVisible();
-  await page.getByRole("link", { name: /Ver recetas pendientes/ }).click();
+  await page.goto("/recetario");
+  await waitForHydration(page);
+  await page.getByRole("link", { name: /2 pendientes/ }).click();
   await page.getByRole("link", { name: "Tortilla de patatas" }).click();
   const pendingPath = new URL(page.url()).pathname;
 
   const routes: Array<{ label: string; path: string }> = [
-    { label: "biblioteca", path: "/" },
+    { label: "inicio", path: "/" },
     { label: "recetario", path: "/recetario" },
     { label: "detalle de receta", path: `/recipes/${recipeId}` },
     { label: "captura", path: "/recipes/new" },
@@ -114,6 +116,16 @@ test("las rutas principales se adaptan a 375, 768 y 1280 px", async ({
       );
       await expectPrimaryActionVisible(page, route.label);
     }
+  }
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/recetario");
+    await waitForHydration(page);
+    await expectNoHorizontalOverflow(
+      page,
+      `panel de filtros a ${width} px`,
+    );
   }
 
   const anonContext = await browser.newContext({

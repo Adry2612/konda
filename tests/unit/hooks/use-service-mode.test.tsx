@@ -31,10 +31,10 @@ const recipe: CookingRecipe = {
     {
       id: "s1",
       instruction: "Calienta el caldo.",
-      durationSeconds: 60,
+      durationSeconds: 60, startSeconds: null,
       temperatures: [],
     },
-    { id: "s2", instruction: "Sirve.", durationSeconds: null, temperatures: [] },
+    { id: "s2", instruction: "Sirve.", durationSeconds: null, startSeconds: null, temperatures: [] },
   ],
   styled: null,
 };

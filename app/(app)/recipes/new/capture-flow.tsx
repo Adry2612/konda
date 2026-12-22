@@ -11,7 +11,7 @@ import { SourceTicket } from "@/components/capture/source-ticket";
 import { useCaptureFlow } from "@/hooks/capture/use-capture-flow";
 import { captureErrorMessageKey } from "@/lib/capture/error-messages";
 
-export function CaptureFlow({ pendingCount = 0 }: { pendingCount?: number }) {
+export function CaptureFlow() {
   const t = useTranslations("capture");
   const tCover = useTranslations("cover");
   const tRecipe = useTranslations("recipe");
@@ -123,7 +123,6 @@ export function CaptureFlow({ pendingCount = 0 }: { pendingCount?: number }) {
             onTextChange={actions.setText}
             onUrlChange={actions.setUrl}
             onUseText={actions.useText}
-            pendingCount={pendingCount}
             text={state.text}
             url={state.url}
           />

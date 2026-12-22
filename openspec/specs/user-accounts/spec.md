@@ -7,11 +7,11 @@ Permite que cada persona acceda a Konda con su propia cuenta y mantenga sus rece
 
 ### Requirement: Acceso sin contraseña mediante enlace mágico
 
-El sistema SHALL autenticar a las personas enviando un enlace de un solo uso al correo indicado, sin solicitar ni almacenar contraseñas.
+El sistema SHALL ofrecer el acceso por enlace mágico solo cuando la función esté habilitada. Por defecto MUST NOT mostrar el formulario de correo ni enviar enlaces; el código y la plantilla se conservan para reactivarla.
 
 #### Scenario: Envío correcto del enlace
 
-- **WHEN** una persona introduce un correo con formato válido y solicita el acceso
+- **WHEN** una persona introduce un correo con formato válido y solicita el acceso con la función habilitada
 - **THEN** el sistema envía un enlace de acceso a ese correo y muestra una confirmación que no revela si el correo estaba registrado
 - **AND** el enlace deja de ser válido después de usarse una vez o al expirar
 
@@ -25,6 +25,77 @@ El sistema SHALL autenticar a las personas enviando un enlace de un solo uso al 
 - **WHEN** una persona abre un enlace de acceso caducado o ya consumido
 - **THEN** el sistema muestra un error accionable con la opción de solicitar un enlace nuevo
 - **AND** no crea una sesión
+
+#### Scenario: Acceso por correo desactivado
+
+- **WHEN** la función de enlace mágico está desactivada, que es el valor por defecto
+- **THEN** la pantalla de acceso no muestra el campo de correo
+- **AND** no se envía ningún correo
+- **AND** Google e invitado siguen disponibles
+
+#### Scenario: Reactivación del acceso por correo
+
+- **WHEN** la función de enlace mágico se habilita
+- **THEN** el formulario de correo vuelve a mostrarse junto a Google e invitado
+
+### Requirement: Apertura del enlace mágico en la pestaña existente
+
+Al completar un enlace mágico, el sistema SHALL reutilizar una pestaña de Konda ya abierta cuando el navegador lo permita: la pestaña nueva SHALL notificar a la existente para que tome el foco y navegue al destino, e intentará cerrarse. Si el navegador bloquea el cierre, la pestaña nueva SHALL continuar en el destino sin mostrar un error. MUST NOT debilitar el enlace de un solo uso, su caducidad ni el intercambio de sesión.
+
+#### Scenario: Pestaña existente abierta
+
+- **WHEN** una persona abre el enlace mágico mientras Konda ya está abierta en otra pestaña
+- **THEN** la pestaña existente pasa a primer plano y muestra el destino solicitado
+- **AND** la pestaña nueva se cierra si el navegador lo permite
+
+#### Scenario: El navegador bloquea el cierre
+
+- **WHEN** la pestaña abierta desde el correo no puede cerrarse por sí misma
+- **THEN** continúa en el destino solicitado
+- **AND** no muestra un error ni pierde la sesión recién creada
+
+#### Scenario: Sin pestaña existente
+
+- **WHEN** una persona abre el enlace mágico sin otra pestaña de Konda abierta
+- **THEN** la pestaña nueva completa el acceso y navega al destino con normalidad
+
+#### Scenario: Enlace inválido
+
+- **WHEN** el enlace está caducado o ya se ha usado
+- **THEN** se mantiene el error accionable actual
+- **AND** no se notifica a ninguna pestaña ni se crea una sesión
+
+### Requirement: Acceso con Google
+
+El sistema SHALL permitir iniciar sesión con una cuenta de Google mediante OAuth, sin solicitar contraseña ni enviar correos, y SHALL devolver a la persona a la ruta solicitada.
+
+#### Scenario: Inicio con Google
+
+- **WHEN** una persona elige continuar con Google y autoriza el acceso
+- **THEN** el sistema crea o recupera su cuenta y la deja autenticada
+- **AND** no se envía ningún correo
+
+#### Scenario: Retorno a la ruta solicitada
+
+- **WHEN** la persona intentaba abrir una ruta privada antes de entrar
+- **THEN** tras autorizar Google vuelve a esa ruta
+
+#### Scenario: Cuenta existente con el mismo correo
+
+- **WHEN** la persona ya tenía una cuenta de Konda con el mismo correo verificado
+- **THEN** Google se vincula a esa cuenta y conserva sus recetas y su despensa
+
+#### Scenario: Error de Google
+
+- **WHEN** la autorización falla o se cancela
+- **THEN** el sistema vuelve al acceso con un mensaje comprensible
+- **AND** ofrece reintentar con Google o entrar como invitado
+
+#### Scenario: Opciones disponibles
+
+- **WHEN** se muestra la pantalla de acceso con el enlace mágico desactivado
+- **THEN** aparecen «Continuar con Google» y «Probar sin cuenta»
+- **AND** no aparece un campo de correo
 
 ### Requirement: Sesión persistente y cierre de sesión explícito
 
@@ -99,3 +170,35 @@ El sistema SHALL permitir iniciar una sesión anónima desde la pantalla de acce
 
 - **WHEN** se muestra la opción de invitado
 - **THEN** se advierte de que los datos quedan ligados a este navegador y de que no se pueden recuperar tras cerrar sesión
+
+### Requirement: Correo de acceso con identidad de marca
+
+El correo del enlace mágico SHALL usar la identidad visual de Konda —fondo carbón, texto blanco roto y sello rojo—, estar redactado en español y presentar un enlace de acceso claramente reconocible. MUST NOT incluir contraseñas, tokens en claro ni datos internos.
+
+#### Scenario: Envío con identidad de Konda
+
+- **WHEN** una persona solicita un enlace de acceso
+- **THEN** el correo muestra el sello rojo y el nombre Konda
+- **AND** el cuerpo incluye un enlace de un solo uso con una llamada a la acción comprensible
+- **AND** el correo está redactado en español
+
+#### Scenario: Enlace de acceso disponible
+
+- **WHEN** la persona abre el correo
+- **THEN** puede activar el enlace de acceso desde el botón o desde la URL en texto
+- **AND** el enlace conserva el destino de retorno solicitado por la aplicación
+
+### Requirement: Legibilidad del correo sin imágenes
+
+Cuando el cliente de correo bloquee las imágenes remotas o no admita SVG, el mensaje SHALL seguir siendo comprensible: el sello SHALL representarse sin depender de imágenes remotas ni de SVG y SHALL tener un nombre accesible. El enlace de acceso SHALL permanecer disponible. El contraste del texto y del botón SHALL cumplir AA.
+
+#### Scenario: Imágenes bloqueadas
+
+- **WHEN** el cliente no carga imágenes remotas
+- **THEN** el sello sigue visible y su nombre accesible identifica a Konda
+- **AND** el asunto, el mensaje y el enlace siguen siendo legibles sin la imagen
+
+#### Scenario: Contraste suficiente
+
+- **WHEN** se revisa el correo en un cliente compatible
+- **THEN** el texto y el botón cumplen el nivel AA de WCAG

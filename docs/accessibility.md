@@ -6,7 +6,7 @@ Revisión de las vistas principales del cambio `build-konda-mvp`, ampliada con l
 
 - Acceso por enlace mágico (`/login`).
 - Armazón autenticado: cabecera, navegación, conmutador de idioma y cierre de sesión.
-- Biblioteca (`/`), detalle de receta, despensa (`/pantry`) y Service Mode (`/recipes/[id]/cook`).
+- Inicio (`/`) con el plan semanal, recetario (`/recetario`), detalle de receta, despensa (`/pantry`) y Service Mode (`/recipes/[id]/cook`).
 
 ## Comprobaciones
 
@@ -34,6 +34,17 @@ Revisión de las vistas principales del cambio `build-konda-mvp`, ampliada con l
 | Posición en la cola de recetas | Cumple | «Receta N de M» se anuncia con `aria-live="polite"` al avanzar |
 | Avisos de procesamiento parcial o truncado | Cumple | Bloque `role="status"` sobre la revisión, sin bloquear el guardado |
 | Resumen final de la revisión | Cumple | Encabezado propio y texto con guardadas y descartadas; enlaces con nombre accesible |
+
+## Navegación
+
+- La navegación principal ofrece cinco accesos: Inicio, Recetario, Despensa, Glosario y Ajustes. Inicio sustituye a la antigua «Biblioteca» y se marca como activo en `/` y en la captura de una receta nueva.
+- El estado activo se anuncia con `aria-current="page"` y los enlaces conservan su nombre accesible en móvil mediante texto `sr-only`.
+
+## Marca e iconos
+
+- El sello del acceso (`/login`) es una imagen con `alt="Konda"`, de 64 px y sin texto duplicado para lectores de pantalla.
+- Los iconos de aplicación y pestaña (`app/icon.png`, `app/apple-icon.png` y `app/favicon.ico`) usan el mismo sello rojo, de modo que la marca no cambia entre producto, pestaña y acceso.
+- El sello decorativo de las tarjetas (`BrandSeal`) sigue oculto a tecnologías de asistencia y no compite con el nombre accesible del acceso.
 
 ## Hallazgos y correcciones
 
@@ -160,6 +171,26 @@ Los tiempos de la receta son datos de la extracción y no se editan. La revisió
 - Las técnicas con vídeo muestran una miniatura con título y autor; el iframe de YouTube no se carga hasta abrir el diálogo. El botón se llama «Reproducir ejemplo: {título}» y el diálogo tiene título accesible, foco atrapado, cierre con Escape y clic fuera, y devuelve el foco a la miniatura al cerrarse.
 - El iframe usa `youtube-nocookie.com`, `loading="lazy"` y un `title` con el nombre del vídeo. Cuando la técnica aparece dentro de un vídeo más largo, el reproductor usa `start`/`end` para abrir directamente el rango de la técnica y la tarjeta indica «Del 3:19 al 3:30». El enlace a YouTube conserva el minuto de inicio.
 - `tests/e2e/accessibility.spec.ts` ejecuta axe sobre el detalle, el glosario y el diálogo del vídeo y exige cero violaciones graves.
+
+## Recetario y menú de filtros
+
+- El menú de filtros vive en el recetario: el disparador «Filtrar» es un botón con `aria-haspopup="dialog"`, `aria-expanded` y una insignia con el número de filtros activos.
+- El menú usa un `<dialog>` nativo abierto con `showModal()`: tiene título accesible, atrapa el foco, se cierra con Escape o con un clic fuera y devuelve el foco al disparador.
+- Cada portada es una imagen con texto alternativo («Portada de …») dentro de un botón con `aria-pressed`; «Todas las categorías» es la primera opción y también es un botón.
+- Si una portada falta, la tarjeta muestra el nombre de la categoría sobre `bg-raised` y sigue siendo seleccionable.
+- Los chips de filtros activos se anuncian como «Quitar filtro …» y «Limpiar filtros» devuelve el listado al estado inicial; el estado vacío filtrado ofrece el mismo enlace.
+- El índice de categorías se alimenta de los grupos filtrados, así que no anuncia ninguna categoría sin resultados.
+- Los campos de búsqueda, comida, estilo y tiempo conservan sus etiquetas asociadas y el foco visible. La cabecera y el pie del diálogo son fijos para que las acciones sigan al alcance con scroll.
+- `tests/e2e/accessibility.spec.ts` ejecuta axe con el menú abierto a 375 y 1280 px y exige cero violaciones graves.
+
+## Inicio y plan semanal
+
+- Inicio se organiza en secciones con `aria-labelledby`: «Hoy», «Plan de la semana» y las recetas recientes. Cada día del plan es una `region` con nombre accesible a partir de su fecha.
+- El día actual se distingue con un distintivo «Hoy» y el borde de acento, sin depender solo del color: el texto del distintivo lo nombra.
+- Cada hueco (desayuno, comida, cena y merienda) se anuncia con su etiqueta y un botón «Añadir receta a {comida} del {día}»; retirar una receta usa «Quitar {título} del plan». Ambos objetivos son de 44 px.
+- El selector de receta es un `<dialog>` nativo con título accesible, búsqueda etiquetada, cierre con Escape o con un clic fuera y foco devuelto al disparador. Los errores de búsqueda y guardado usan `role="alert"` y no cierran el diálogo.
+- La navegación entre semanas usa enlaces con nombre accesible («Semana anterior», «Semana actual», «Semana siguiente») y la semana elegida queda en la URL.
+- `tests/e2e/accessibility.spec.ts` recorre Inicio a 375 y 1280 px con el plan visible y exige cero violaciones graves.
 
 ## Captura y progreso
 

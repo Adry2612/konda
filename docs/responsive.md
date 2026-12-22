@@ -4,7 +4,7 @@
 
 Se auditaron las rutas principales de la aplicación a 375, 768 y 1280 px:
 
-- Biblioteca (`/`)
+- Inicio (`/`)
 - Recetario (`/recetario`)
 - Detalle de receta (`/recipes/[id]`)
 - Captura (`/recipes/new`)
@@ -62,9 +62,19 @@ revisaron los puntos de riesgo:
 
 - **Armazón**: la navegación reduce sus etiquetas a iconos por debajo de `sm` y
   el encabezado no desborda a 320 ni 375 px.
-- **Biblioteca y recetario**: la rejilla de tarjetas refluye; el título de la
-  tarjeta ahora lleva `min-w-0` y `break-words` para que un título largo se
-  parta antes de empujar el tiempo de cocción.
+- **Inicio y recetario**: la rejilla de tarjetas de las recetas recientes
+  refluye; el título de la tarjeta lleva `min-w-0` y `break-words` para que un
+  título largo se parta antes de empujar el tiempo de cocción. La cabecera del
+  recetario agrupa «Filtrar», «Pendientes» y «Nueva receta» y envuelve los
+  botones a 375 px.
+- **Plan semanal**: la rejilla de días se apila a 375 px, pasa a dos columnas a
+  768 px y a siete a 1280 px. Cada día y cada hueco usan `min-w-0` y
+  `break-words`; la navegación entre semanas envuelve la botonera y no hay
+  scroll horizontal en ninguno de los tres anchos.
+- **Menú de filtros**: el diálogo limita su ancho al viewport, la rejilla de
+  portadas pasa de 4 a 2 columnas y el contenido hace scroll vertical dentro del
+  diálogo; no hay scroll horizontal a 375, 768 ni 1280 px. Se revisaron capturas
+  con el menú abierto en los tres anchos y las portadas usan carga diferida.
 - **Glosario**: las definiciones y los términos ya usan `break-words` y
   `max-w-prose`.
 - **Detalle de receta**: el título ya usa `min-w-0` y `break-words`; el vídeo se

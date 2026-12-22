@@ -56,6 +56,8 @@ function recipe(overrides: Partial<RecipeDetail> = {}): RecipeDetail {
     difficulty: "easy",
     mealType: "dinner",
     dishType: "quick",
+    foodType: null,
+    isFit: false,
     category: "meat",
     cookingMethod: "oven",
     mainIngredient: "Pollo",
@@ -82,7 +84,7 @@ function recipe(overrides: Partial<RecipeDetail> = {}): RecipeDetail {
       },
     ],
     steps: [
-      { id: "s1", instruction: "Hornea el pollo.", durationSeconds: 2700, temperatures: [] },
+      { id: "s1", instruction: "Hornea el pollo.", durationSeconds: 2700, startSeconds: null, temperatures: [] },
     ],
     ...overrides,
   };
@@ -216,7 +218,7 @@ describe("RecipePage · glosario", () => {
           {
             id: "s1",
             instruction: "Saltea la cebolla.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [],
           },
         ],
@@ -278,7 +280,7 @@ describe("RecipePage · mise en place y temperaturas", () => {
           {
             id: "s1",
             instruction: "Fríe el pollo.",
-            durationSeconds: 600,
+            durationSeconds: 600, startSeconds: null,
             temperatures: [
               { celsius: 180, context: "oil", source: "recipe" },
               { celsius: 75, context: "internal", source: "suggested" },
@@ -301,7 +303,7 @@ describe("RecipePage · mise en place y temperaturas", () => {
           {
             id: "s1",
             instruction: "Fríe el pollo.",
-            durationSeconds: null,
+            durationSeconds: null, startSeconds: null,
             temperatures: [
               { celsius: 180, context: "oil", source: "recipe" },
             ],

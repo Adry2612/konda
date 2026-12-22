@@ -40,20 +40,32 @@ El sistema SHALL ofrecer una página de pendientes con el título, la miniatura 
 - **WHEN** una receta pendiente no tiene portada
 - **THEN** su fila se muestra sin hueco de imagen y sigue siendo legible
 
-### Requirement: Entrada desde la captura
+### Requirement: Acceso a pendientes desde la biblioteca
 
-La comanda de captura SHALL enlazar a la página de pendientes y SHALL indicar cuántas recetas hay en la cola. El contador SHALL actualizarse tras una importación y tras guardar o descartar una pendiente.
+La biblioteca SHALL enlazar a la página de pendientes y SHALL indicar cuántas recetas hay en la cola. La comanda de captura MUST NOT mostrar ese enlace ni el contador. El contador SHALL actualizarse tras importar, guardar o descartar una pendiente.
+
+#### Scenario: Acceso desde la biblioteca
+
+- **WHEN** una persona con recetas pendientes abre la biblioteca
+- **THEN** ve el enlace a pendientes con el número de recetas en cola junto a «Nueva receta»
+- **AND** el enlace abre la lista de pendientes
 
 #### Scenario: Contador tras importar
 
-- **WHEN** una persona importa un archivo con cuatro recetas
-- **THEN** la comanda indica que hay cuatro recetas pendientes
-- **AND** el enlace abre la lista con esas cuatro
+- **WHEN** una persona importa un archivo con cuatro recetas y vuelve a la biblioteca
+- **THEN** el contador indica que hay cuatro recetas pendientes
+
+#### Scenario: Captura sin el acceso
+
+- **WHEN** una persona abre la pantalla de nueva receta
+- **THEN** la comanda no muestra el enlace ni el contador de pendientes
+- **AND** el resto de la comanda sigue funcionando igual
 
 #### Scenario: Cola vacía
 
 - **WHEN** la persona ha guardado o descartado todas sus pendientes
-- **THEN** la comanda no muestra un contador engañoso y el enlace lleva al estado vacío
+- **THEN** la biblioteca no muestra un contador engañoso
+- **AND** el enlace lleva al estado vacío de pendientes
 
 ### Requirement: Revisión posterior de una pendiente
 

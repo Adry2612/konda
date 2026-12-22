@@ -39,7 +39,7 @@ El formato se reconoce también por los primeros bytes de la imagen, así que un
 ## Flujo de pendientes
 
 1. La persona adjunta el archivo desde la comanda de captura.
-2. El archivo se divide y cada receta se encola en `/recipes/pending` con su título, archivo de origen, fecha y miniatura.
+2. El archivo se divide y cada receta se encola en `/recipes/pending` con su título, archivo de origen, fecha y miniatura. La cola se consulta desde el enlace con contador de la cabecera de la biblioteca; la comanda de captura ya no muestra ese acceso.
 3. Si hay clave de IA, el contenido de las recetas nuevas se procesa **igual que un texto pegado** y se abre la revisión en el acto.
 4. Si la persona abandona una revisión larga, las recetas que no revisó siguen en la cola para retomarlas otro día. Al abrir una pendiente sin extraer, se vuelve a usar el mismo pipeline.
 5. Sin clave de IA, la importación también encola las recetas y la interfaz explica que hace falta configurarla para extraerlas.

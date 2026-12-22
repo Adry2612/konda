@@ -172,6 +172,7 @@ describe("fetchYouTubeTranscript", () => {
       text: parseVtt(vtt),
       language: "fr",
       source: "manual",
+      segments: parseVttSegments(vtt),
     });
     expect(downloads).toBe(2);
   });

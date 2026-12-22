@@ -8,6 +8,7 @@ import {
   fetchYouTubeTranscript,
   YouTubeTranscriptError,
   type TranscriptChapter,
+  type TranscriptSegment,
   type YouTubeTranscript,
 } from "@/lib/ingestion/youtube-transcript";
 import {
@@ -342,12 +343,13 @@ function isRecoverableUnitFailure(error: unknown): boolean {
 async function extractFromTextUnits(
   text: string,
   chapters: TranscriptChapter[] | undefined,
+  segments: TranscriptSegment[] | undefined,
   provider: AiProvider,
   apiKey: string,
   onStage: StageHandler | undefined,
   source: { sourceUrl: string | null; sourceKind: RecipeDraft["sourceKind"] },
 ): Promise<ExtractionOutcome> {
-  const plan = planExtractionUnits({ text, chapters });
+  const plan = planExtractionUnits({ text, chapters, segments });
   const warnings: ExtractionWarning[] = plan.truncated ? ["truncated"] : [];
 
   if (plan.units.length === 0) {
@@ -458,6 +460,7 @@ async function extractFromSocial(
   const outcome = await extractFromTextUnits(
     ingestion.transcript.text,
     ingestion.transcript.chapters,
+    ingestion.transcript.segments,
     provider,
     apiKey,
     onStage,
@@ -512,6 +515,7 @@ async function extractFromYouTube(
       const outcome = await extractFromTextUnits(
         transcript.text,
         transcript.chapters,
+        transcript.segments,
         provider,
         apiKey,
         onStage,
@@ -587,6 +591,7 @@ async function extractRecipe(
     input.kind === "text"
       ? await extractFromTextUnits(
           input.text,
+          undefined,
           undefined,
           provider,
           apiKey,

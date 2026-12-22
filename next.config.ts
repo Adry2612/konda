@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // de sesión en Suspense.
   cacheComponents: false,
   partialPrefetching: false,
+  experimental: {
+    agentUpgrade: "security",
+  },
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   images: {
     remotePatterns: [

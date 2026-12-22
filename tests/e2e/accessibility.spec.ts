@@ -496,5 +496,21 @@ test("las vistas principales se mantienen accesibles a 375 y 1280 px", async ({
         `Violaciones en ${path} a ${width} px`,
       ).toEqual([]);
     }
+
+    await page.goto("/");
+    await waitForHydration(page);
+    await page
+      .locator('section[aria-labelledby^="day-"]')
+      .getByRole("button", { name: /Añadir receta/ })
+      .first()
+      .click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+
+    expect(
+      await seriousViolations(page),
+      `Violaciones en el selector de receta a ${width} px`,
+    ).toEqual([]);
+
+    await page.keyboard.press("Escape");
   }
 });

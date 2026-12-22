@@ -61,6 +61,8 @@ export type TranscriptSegment = {
 export type TranscriptChapter = {
   title: string;
   text: string;
+  /** Segundo del vídeo en el que empieza el capítulo. */
+  startSeconds?: number;
 };
 
 export type YouTubeTranscript = {
@@ -69,6 +71,8 @@ export type YouTubeTranscript = {
   source: TranscriptSource;
   /** Solo se incluye cuando el vídeo trae capítulos utilizables. */
   chapters?: TranscriptChapter[];
+  /** Subtítulos con su segundo de inicio, cuando la fuente los aporta. */
+  segments?: TranscriptSegment[];
 };
 
 type YtDlpChapter = {
@@ -528,7 +532,11 @@ export function chaptersFromMetadata(
         .replace(/\s+/g, " ")
         .trim();
 
-      return { title: chapter.title.trim(), text };
+      return {
+        title: chapter.title.trim(),
+        text,
+        startSeconds: chapter.start_time,
+      };
     })
     .filter((chapter) => chapter.text.length > 0);
 
@@ -553,6 +561,7 @@ export function chaptersFromMetadata(
 
   if (merged.length >= 2 && merged[0].text.length < MIN_CHAPTER_CHARS) {
     merged[1].text = `${merged[0].text} ${merged[1].text}`.trim();
+    merged[1].startSeconds = merged[0].startSeconds ?? merged[1].startSeconds;
     merged.shift();
   }
 
@@ -606,6 +615,7 @@ async function fetchUncached(
           text: download.text,
           language: candidate.language,
           source: candidate.source,
+          segments: download.segments,
           ...(chapters ? { chapters } : {}),
         };
       }

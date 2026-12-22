@@ -1,5 +1,6 @@
 "use client";
 
+import { GoogleLogo } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -23,9 +24,11 @@ type AuthErrorLike = {
 export function LoginForm({
   nextPath,
   initialError,
+  emailEnabled,
 }: {
   nextPath: string;
   initialError: string | null;
+  emailEnabled: boolean;
 }) {
   const t = useTranslations("auth");
   const router = useRouter();
@@ -36,11 +39,14 @@ export function LoginForm({
   );
   const [status, setStatus] = useState<Status>("idle");
   const [guestPending, setGuestPending] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
   const emailRef = useRef<HTMLInputElement>(null);
 
   const safeNext =
     nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
+
+  const pending = googlePending || guestPending || status === "sending";
 
   function mapError(authError: AuthErrorLike): string {
     if (
@@ -56,6 +62,29 @@ export function LoginForm({
     }
 
     return t("errors.providerUnavailable");
+  }
+
+  async function handleGoogle() {
+    setError(null);
+    setGooglePending(true);
+
+    try {
+      const supabase = createClient();
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
+
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo },
+      });
+
+      if (authError) {
+        setGooglePending(false);
+        setError(t("errors.googleUnavailable"));
+      }
+    } catch {
+      setGooglePending(false);
+      setError(t("errors.googleUnavailable"));
+    }
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -112,7 +141,7 @@ export function LoginForm({
     }
   }
 
-  if (status === "sent") {
+  if (status === "sent" && emailEnabled) {
     return (
       <div aria-live="polite">
         <h2 className="font-display text-2xl tracking-[-0.02em] text-ink">
@@ -139,28 +168,7 @@ export function LoginForm({
   }
 
   return (
-    <form className="space-y-5" noValidate onSubmit={handleSubmit}>
-      <div className="space-y-2">
-        <label
-          className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted"
-          htmlFor="email"
-        >
-          {t("emailLabel")}
-        </label>
-        <input
-          ref={emailRef}
-          autoComplete="email"
-          className="h-11 w-full rounded-control border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-muted/60 focus-visible:border-accent"
-          id="email"
-          name="email"
-          placeholder={t("emailPlaceholder")}
-          required
-          type="email"
-          aria-describedby={error ? "login-error" : undefined}
-          aria-invalid={error ? true : undefined}
-        />
-      </div>
-
+    <div className="space-y-5">
       {error ? (
         <p
           className="rounded-control border border-accent/40 bg-accent-soft px-3 py-2 text-sm text-ink"
@@ -173,11 +181,51 @@ export function LoginForm({
 
       <Button
         className="w-full"
-        disabled={!hydrated || status === "sending" || guestPending}
-        type="submit"
+        disabled={!hydrated || pending}
+        onClick={handleGoogle}
       >
-        {status === "sending" ? t("sending") : t("submit")}
+        <GoogleLogo aria-hidden="true" className="size-5" weight="bold" />
+        {googlePending ? t("googleStarting") : t("googleAction")}
       </Button>
+
+      {emailEnabled ? (
+        <>
+          <div className="flex items-center gap-3">
+            <span className="h-px flex-1 bg-line" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+              {t("guestDivider")}
+            </span>
+            <span className="h-px flex-1 bg-line" />
+          </div>
+
+          <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+            <div className="space-y-2">
+              <label
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted"
+                htmlFor="email"
+              >
+                {t("emailLabel")}
+              </label>
+              <input
+                ref={emailRef}
+                autoComplete="email"
+                className="h-11 w-full rounded-control border border-line bg-canvas px-3 text-sm text-ink placeholder:text-ink-muted/60 focus-visible:border-accent"
+                id="email"
+                name="email"
+                placeholder={t("emailPlaceholder")}
+                required
+                type="email"
+                aria-describedby={error ? "login-error" : undefined}
+                aria-invalid={error ? true : undefined}
+              />
+            </div>
+
+            <Button className="w-full" disabled={!hydrated || pending} type="submit">
+              {status === "sending" ? t("sending") : t("submit")}
+            </Button>
+          </form>
+        </>
+      ) : null}
 
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-line" />
@@ -189,7 +237,7 @@ export function LoginForm({
 
       <Button
         className="w-full"
-        disabled={!hydrated || guestPending || status === "sending"}
+        disabled={!hydrated || pending}
         onClick={handleGuest}
         type="button"
         variant="secondary"
@@ -200,6 +248,6 @@ export function LoginForm({
       <p className="text-xs leading-relaxed text-ink-muted">
         {t("guestHint")}
       </p>
-    </form>
+    </div>
   );
 }

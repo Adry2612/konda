@@ -92,6 +92,8 @@ Reglas:
 - category: rice | pasta | meat | fish | vegetables | legumes | soups | eggs | salads | sauces | desserts | breakfast | appetizers | other.
 - cookingMethod: oven | pan | grill | stew | boil | fry | steam | raw | other, según cómo se cocine el plato.
 - mainIngredient: el ingrediente principal del plato, en una o dos palabras.
+- foodType: sweet | savory | baking | sauce | bread | drink, según la naturaleza del plato (dulce, salado, repostería, salsa, panadería o bebida). Asigna siempre uno, el que mejor describa el plato.
+- isFit: true solo si la fuente comunica una intención fit o saludable (por ejemplo «fit», «saludable», «light», «alto en proteína») y los macros estimados la respaldan (proteína razonable y calorías coherentes con un plato saludable). false en caso contrario. No marques fit si la fuente no lo indica o si los macros no lo respaldan.
 - tags: elige entre 0 y 4 etiquetas de esta lista cerrada, solo si se cumplen: quick (menos de 30 min activos), budget (económica), vegetarian (sin carne ni pescado), vegan (sin ingredientes de origen animal), gluten-free (sin gluten), lactose-free (sin lactosa), spicy (picante), sweet (dulce), batch-cooking (cocinar en cantidad), meal-prep (preparar con antelación). No inventes otras etiquetas.
 - equipment: lista de utensilios y herramientas necesarios, con nombres de España, sin ingredientes ni repeticiones. Usa [] si no puedes identificar ninguno.
 - Traduce al español de España todos los nombres de ingredientes y utensilios, aunque la fuente esté en inglés u otro idioma; no devuelvas nombres en el idioma original ni los dejes sin traducir.
@@ -101,6 +103,7 @@ Reglas:
 - firstStep es el número de paso (empezando en 1) donde el ingrediente se usa por primera vez.
 - Los macros son estimaciones POR 100 G del plato terminado: devuelve kcal, protein, carbs y fat por 100 g, basis: "per100g" y totalGrams con el peso total estimado del plato en gramos (null si no puedes estimarlo). estimated siempre es true.
 - Los pasos deben ser accionables y estar ordenados.
+- startSeconds: si la fuente incluye marcas de tiempo entre corchetes (por ejemplo «[1:05]»), devuelve en cada paso el segundo en el que comienza, tomando la marca más cercana al inicio de la instrucción. Si la fuente no tiene marcas, usa null. No inventes una marca.
 - miseEnPlace: lista de tareas de preparación previa solo si la fuente dedica un bloque explícito a preparar ingredientes antes de cocinar; si no existe, null. No muevas pasos completos a miseEnPlace ni completes tareas a medias.
 - No incluyas la preparación previa como paso numerado: si la fuente la presenta como un paso o bloque «Mise en place», colócala en miseEnPlace y empieza los pasos en la primera acción de cocción. Los pasos no deben empezar por «Mise en place» ni por una lista de preparación.
 - temperatures: cada paso admite hasta 3 temperaturas, solo si tiene una operación térmica. Cada una lleva celsius (0-350), context (oil | oven | internal | water | other) y source. Usa source: "recipe" solo si la fuente dice la temperatura y normalízala a °C. Si la técnica requiere temperatura y la fuente no la da, puedes añadir como máximo una sugerencia por contexto con source: "suggested". No añadas temperaturas a pasos que solo mezclan, emplatan o reposan. No prometas seguridad alimentaria.
@@ -150,6 +153,8 @@ Reglas:
 - category: rice | pasta | meat | fish | vegetables | legumes | soups | eggs | salads | sauces | desserts | breakfast | appetizers | other.
 - cookingMethod: oven | pan | grill | stew | boil | fry | steam | raw | other.
 - mainIngredient: el ingrediente principal, en una o dos palabras.
+- foodType: sweet | savory | baking | sauce | bread | drink, según la naturaleza del plato; si no puedes determinarlo en este fragmento, null.
+- isFit: true solo si este fragmento comunica una intención fit o saludable y los macros la respaldan; false si la comunica y no la respaldan; null si no puedes determinarlo.
 - tags: hasta 4 etiquetas de esta lista cerrada, solo si se cumplen: quick, budget, vegetarian, vegan, gluten-free, lactose-free, spicy, sweet, batch-cooking, meal-prep. No inventes otras.
 - equipment: utensilios y herramientas necesarios, con nombres de España, sin ingredientes ni repeticiones; [] si no hay.
 - Traduce al español de España todos los nombres de ingredientes y utensilios, aunque la fuente esté en otro idioma; no conserves el nombre original.
@@ -158,6 +163,7 @@ Reglas:
 - miseEnPlace: tareas de preparación previa solo si este fragmento las describe de forma explícita; si no, null. No muevas pasos a miseEnPlace ni completes tareas a medias.
 - No incluyas la preparación previa como paso numerado: si la fuente la presenta como un paso o bloque «Mise en place», colócala en miseEnPlace y empieza los pasos en la primera acción de cocción. Los pasos no deben empezar por «Mise en place» ni por una lista de preparación.
 - temperatures: cada paso admite hasta 3 temperaturas, solo si tiene una operación térmica. Cada una lleva celsius (0-350), context (oil | oven | internal | water | other) y source. Usa source: "recipe" solo si la fuente dice la temperatura y normalízala a °C; si la técnica la requiere y la fuente no la da, añade como máximo una sugerencia por contexto con source: "suggested". No añadas temperaturas a pasos sin calor ni prometas seguridad alimentaria.
+- startSeconds: si el fragmento incluye marcas de tiempo entre corchetes (por ejemplo «[1:05]»), devuelve en cada paso el segundo en el que comienza, tomando la marca más cercana al inicio de la instrucción. Si el fragmento no tiene marcas, usa null. No inventes una marca.
 - Escribe todos los textos en español, con la inicial de cada ingrediente en mayúscula.
 - Si el fragmento no describe ninguna receta, devuelve {"recipes": []}.`;
 

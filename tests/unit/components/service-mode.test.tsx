@@ -29,10 +29,10 @@ const recipe: CookingRecipe = {
     {
       id: "s1",
       instruction: "Calienta el caldo.",
-      durationSeconds: 60,
+      durationSeconds: 60, startSeconds: null,
       temperatures: [],
     },
-    { id: "s2", instruction: "Sirve.", durationSeconds: null, temperatures: [] },
+    { id: "s2", instruction: "Sirve.", durationSeconds: null, startSeconds: null, temperatures: [] },
   ],
   styled: null,
 };
@@ -106,13 +106,13 @@ describe("ServiceMode", () => {
         {
           id: "s1",
           instruction: "Fríe el pollo.",
-          durationSeconds: 60,
+          durationSeconds: 60, startSeconds: null,
           temperatures: [
             { celsius: 180, context: "oil", source: "recipe" },
             { celsius: 75, context: "internal", source: "suggested" },
           ],
         },
-        { id: "s2", instruction: "Sirve.", durationSeconds: null, temperatures: [] },
+        { id: "s2", instruction: "Sirve.", durationSeconds: null, startSeconds: null, temperatures: [] },
       ],
     });
 
@@ -218,12 +218,12 @@ describe("ServiceMode", () => {
         {
           id: "s1",
           instruction: "Fríe el pollo.",
-          durationSeconds: 60,
+          durationSeconds: 60, startSeconds: null,
           temperatures: [
             { celsius: 180, context: "oil", source: "recipe" },
           ],
         },
-        { id: "s2", instruction: "Sirve.", durationSeconds: null, temperatures: [] },
+        { id: "s2", instruction: "Sirve.", durationSeconds: null, startSeconds: null, temperatures: [] },
       ],
       styled: {
         mode: "bear",

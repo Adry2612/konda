@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { listIngredientHistory } from "@/lib/ingredients/queries";
 import {
   hasAnyRecipe,
   listPantryItems,
@@ -9,10 +10,11 @@ import { PantryManager } from "./pantry-manager";
 import { PantryMatches } from "./pantry-matches";
 
 export default async function PantryPage() {
-  const [items, matches, anyRecipe, t] = await Promise.all([
+  const [items, matches, anyRecipe, history, t] = await Promise.all([
     listPantryItems(),
     listPantryMatches(),
     hasAnyRecipe(),
+    listIngredientHistory(),
     getTranslations("pantry"),
   ]);
 
@@ -30,7 +32,7 @@ export default async function PantryPage() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <section>
-          <PantryManager items={items} />
+          <PantryManager history={history} items={items} />
         </section>
 
         <section>

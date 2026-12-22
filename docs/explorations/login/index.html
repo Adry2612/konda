@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploración UX · Acceso (Konda)</title>
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --accent-ink: #f58a93;
+    --on-accent: #0b0b0c;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: var(--accent-ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+  .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); }
+  h1 { margin-top: 12px; font-family: var(--font-display); font-size: 48px; line-height: 1.03; letter-spacing: -0.03em; font-weight: 400; text-wrap: balance; }
+  .lede { margin-top: 14px; max-width: 68ch; font-size: 15px; color: var(--ink-muted); }
+  .note {
+    margin-top: 22px; padding: 12px 14px;
+    border: 1px solid var(--line); border-left: 2px solid var(--accent-ink);
+    border-radius: var(--radius-control); background: var(--surface);
+    font-size: 13px; color: var(--ink-muted);
+  }
+  .note strong { color: var(--ink); font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+  .card {
+    display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    padding: 20px; border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .letter { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); }
+  .card h2 { font-family: var(--font-display); font-size: 30px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 400; }
+  .card p { font-size: 13px; color: var(--ink-muted); }
+  .card ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-muted); }
+  .card li + li { margin-top: 3px; }
+  .open {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; margin-top: auto; padding: 0 16px;
+    border-radius: var(--radius-control); background: var(--ink); color: var(--canvas);
+    font-size: 14px; font-weight: 500; text-decoration: none;
+  }
+  .open:hover { opacity: 0.9; }
+  h2.section { margin-top: 44px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-muted); font-weight: 400; }
+  .context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .context .item { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); min-width: 0; }
+  .context h3 { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; }
+  .context p, .context ul { margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+  .context ul { padding-left: 18px; }
+  .context li + li { margin-top: 3px; }
+  table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; }
+  td:first-child { color: var(--ink); font-weight: 500; }
+  .table-scroll { overflow-x: auto; }
+  .table-scroll table { min-width: 760px; }
+  .recommendation { margin-top: 18px; padding: 16px 18px; border: 1px solid var(--line); border-left: 2px solid var(--accent-ink); border-radius: var(--radius-card); background: var(--surface); font-size: 13px; color: var(--ink-muted); line-height: 1.65; }
+  .recommendation strong { color: var(--ink); font-weight: 500; }
+  .recommendation p + p { margin-top: 8px; }
+  .laws code { font-family: var(--font-mono); font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 4px; background: var(--accent-soft); color: var(--accent-ink); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  @media (max-width: 860px) {
+    .wrap { padding: 32px 16px 48px; }
+    h1 { font-size: 36px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .context { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    h1 { font-size: 30px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Konda · Exploración Laws of UX</p>
+  <h1>Acceso: cómo repartir la decisión entre Google, correo e invitado</h1>
+  <p class="lede">Rediseño de <code>/login</code> para una tarea breve y poco frecuente: entrar en Konda y volver a la ruta solicitada. Las tres alternativas parten del mismo sistema visual y de las mismas funciones, pero ordenan y revelan la decisión de forma distinta.</p>
+
+  <div class="note"><strong>Artefactos de exploración.</strong> Son páginas HTML con datos de ejemplo; no son implementación de producción y no se ha tocado <code>app/</code>, <code>components/</code> ni <code>messages/</code>. Cada alternativa tiene una barra superior para recorrer los estados (inicio, enviando, enlace enviado, código y errores) y una «Ficha de la alternativa» al final. El estado de código de 6 dígitos es una propuesta funcional pendiente de confirmar.</div>
+
+  <h2 class="section">Contexto y supuestos</h2>
+  <div class="context">
+    <div class="item">
+      <h3>Producto y tarea</h3>
+      <p>Konda es una aplicación personal de cocina. La persona llega a <code>/login</code> para autenticarse y retomar la ruta que había pedido. El acceso ocurre pocas veces, a menudo en el móvil y a veces en escritorio.</p>
+    </div>
+    <div class="item">
+      <h3>Métodos y restricciones conocidas</h3>
+      <ul>
+        <li>Google OAuth, correo (enlace mágico o código de 6 dígitos) e invitado.</li>
+        <li>Sistema visual oscuro con tokens de <code>globals.css</code>: canvas, surface, line, ink, accent y tipografías Geist/Newsreader.</li>
+        <li>Controles interactivos de 44 px mínimo; textos en español e inglés; sin textos hardcodeados en producción.</li>
+        <li>Los errores deben ser accionables y no revelar si un correo existe.</li>
+      </ul>
+    </div>
+    <div class="item">
+      <h3>Supuesto de uso</h3>
+      <p>Movimiento principal: móvil en casa (375 px) y escritorio para planificar (1280 px). Si la mayoría de accesos reales son con Google y el móvil no es el contexto dominante, la recomendación provisional puede cambiar.</p>
+    </div>
+    <div class="item">
+      <h3>Supuesto funcional</h3>
+      <p>El correo vuelve a estar disponible y Google puede fallar mientras se restablece su proyecto de Supabase. Para mostrar el código de 6 dígitos, la plantilla de correo tendría que incluir <code>{{ .Token }}</code> y el cliente llamar a <code>verifyOtp</code>; si solo se quiere enlace mágico, el estado de código se retira.</p>
+    </div>
+  </div>
+
+  <h2 class="section">El conflicto a resolver</h2>
+  <div class="recommendation">
+    <p><strong>Mostrar todo a la vez frente a revelar por pasos.</strong> <a href="https://lawsofux.com/jakobs-law/" target="_blank" rel="noreferrer">Jakob's Law</a> empuja a mantener el patrón reconocible de «Google arriba, correo debajo», que además ahorra un clic. <a href="https://lawsofux.com/hicks-law/" target="_blank" rel="noreferrer">Hick's Law</a> y <a href="https://lawsofux.com/choice-overload/" target="_blank" rel="noreferrer">Choice Overload</a> empujan a reducir las decisiones del primer vistazo, sobre todo porque hay tres métodos y un formulario. No hay una respuesta universal: depende de cuánto pese la familiaridad de Google y de si el correo debe ser ahora la vía principal.</p>
+    <p><strong>El segundo eje es el énfasis.</strong> Hoy Google no funciona y se quiere recuperar el correo; eso justifica poner el correo delante (A) o separar la elección de método (B). Si Google vuelve a ser fiable y es el hábito mayoritario, C evita cambiar expectativas.</p>
+  </div>
+
+  <div class="grid">
+    <article class="card">
+      <span class="letter">Alternativa A</span>
+      <h2>Correo primero</h2>
+      <p>El correo es la acción principal; Google queda como alternativa visible debajo del divisor y el invitado fuera de la tarjeta.</p>
+      <ul>
+        <li>Prioriza: Hick's Law, Fitts's Law, Law of Common Region, Peak-End Rule, Doherty Threshold.</li>
+        <li>Sacrifica: Google como atajo principal y algo de familiaridad del orden esperado.</li>
+        <li>Valida: tiempo hasta la primera acción, método elegido, recuperación tras error de Google.</li>
+      </ul>
+      <a class="open" href="alternativa-a-correo-primero.html">Abrir alternativa A</a>
+    </article>
+
+    <article class="card">
+      <span class="letter">Alternativa B</span>
+      <h2>Dos caminos</h2>
+      <p>Primero se elige método con dos tarjetas grandes; el formulario de correo se despliega después. El invitado queda aparte.</p>
+      <ul>
+        <li>Prioriza: Hick's Law, Choice Overload, Fitts's Law, Doherty Threshold, Law of Common Region.</li>
+        <li>Sacrifica: un clic extra para entrar con correo y algo de familiaridad del patrón clásico.</li>
+        <li>Valida: tiempo de elección, abandono al abrir correo, comprensión de métodos disponibles.</li>
+      </ul>
+      <a class="open" href="alternativa-b-dos-caminos.html">Abrir alternativa B</a>
+    </article>
+
+    <article class="card">
+      <span class="letter">Alternativa C</span>
+      <h2>Clásico ordenado</h2>
+      <p>Google como botón principal, correo visible debajo con jerarquía secundaria y el invitado en una región separada.</p>
+      <ul>
+        <li>Prioriza: Jakob's Law, Law of Proximity, Law of Common Region, Peak-End Rule, Aesthetic-Usability Effect.</li>
+        <li>Sacrifica: más controles visibles a la vez y protagonismo del correo si Google falla.</li>
+        <li>Valida: tiempo hasta Google, tiempo hasta completar correo, descubrimiento del correo sin ayuda.</li>
+      </ul>
+      <a class="open" href="alternativa-c-clasico.html">Abrir alternativa C</a>
+    </article>
+  </div>
+
+  <h2 class="section">Leyes revisadas y cómo orientaron el diseño</h2>
+  <div class="table-scroll">
+    <table class="laws">
+      <thead>
+        <tr><th>Ley</th><th>Qué dice la fuente</th><th>Por qué aplica aquí</th><th>Decisión que orienta</th><th>Coste o incertidumbre</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://lawsofux.com/hicks-law/" target="_blank" rel="noreferrer">Hick's Law</a></td>
+          <td>El tiempo de decisión aumenta con el número y la complejidad de las opciones; sugiere reducir opciones y destacar una recomendada.</td>
+          <td>Hay tres métodos de acceso y, con correo activo, también un formulario.</td>
+          <td>Una acción principal por pantalla (A/C) o elegir método antes de ver el formulario (B).</td>
+          <td>Reducir de más puede esconder opciones necesarias o añadir pasos; hay que medir el coste real.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/choice-overload/" target="_blank" rel="noreferrer">Choice Overload</a></td>
+          <td>Demasiadas opciones pueden abrumar y afectar la percepción de la experiencia.</td>
+          <td>Google, correo e invitado compiten en una tarea que debería ser rápida y poco frecuente.</td>
+          <td>Sacar invitado de la tarjeta principal y, en B, separar la elección de método del formulario.</td>
+          <td>Ocultar el invitado puede reducir su descubrimiento; la advertencia de sesión local debe seguir visible.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/fittss-law/" target="_blank" rel="noreferrer">Fitts's Law</a></td>
+          <td>El tiempo para alcanzar un objetivo depende de su distancia y tamaño; los objetivos táctiles deben ser grandes y estar bien espaciados.</td>
+          <td>El acceso se usa a menudo en móvil y con una sola mano.</td>
+          <td>Botones y campos de 44 px mínimo a ancho completo; tarjetas de método de 72 px en B.</td>
+          <td>Objetivos grandes ocupan más altura y pueden aumentar el scroll en pantallas pequeñas.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/jakobs-law/" target="_blank" rel="noreferrer">Jakob's Law</a></td>
+          <td>Las personas trasladan expectativas de otros productos que ya conocen.</td>
+          <td>«Continuar con Google» y el formulario de correo debajo son patrones muy familiares.</td>
+          <td>Base de C; A y B se alejan de ese orden a conciencia.</td>
+          <td>La familiaridad puede chocar con la necesidad de priorizar el correo cuando Google falla.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/law-of-common-region/" target="_blank" rel="noreferrer">Law of Common Region</a></td>
+          <td>Los elementos que comparten un área con límites claros tienden a percibirse como grupo.</td>
+          <td>Métodos con cuenta frente a sesión de invitado son decisiones de naturaleza distinta.</td>
+          <td>Google/correo dentro de la tarjeta; invitado fuera con su propio aviso.</td>
+          <td>Separar demasiado al invitado puede hacerlo parecer menos disponible.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/law-of-proximity/" target="_blank" rel="noreferrer">Law of Proximity</a></td>
+          <td>Los objetos cercanos tienden a agruparse como relacionados.</td>
+          <td>El campo de correo debe leerse junto a su botón y su ayuda, no junto a Google.</td>
+          <td>Agrupación campo–ayuda–botón y un único divisor entre métodos.</td>
+          <td>Un espaciado insuficiente puede mezclar el aviso de error con el método siguiente.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/peak-end-rule/" target="_blank" rel="noreferrer">Peak-End Rule</a></td>
+          <td>Las personas recuerdan una experiencia sobre todo por su momento más intenso y por su final.</td>
+          <td>El envío del correo y los errores son los momentos de mayor carga emocional del acceso.</td>
+          <td>Pantallas de «Revisa tu correo», código y error con composición y acciones propias.</td>
+          <td>Un final cuidado no compensa un flujo confuso; requiere buenos mensajes reales y tiempos de respuesta.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/doherty-threshold/" target="_blank" rel="noreferrer">Doherty Threshold</a></td>
+          <td>La interacción se percibe mejor cuando el sistema responde a un ritmo ágil (la página menciona 400 ms).</td>
+          <td>Enviar un correo o abrir Google implica espera y red.</td>
+          <td>Estado pendiente inmediato con botón deshabilitado, spinner y texto; cambio de panel instantáneo en B.</td>
+          <td>Un spinner no acelera la red; si el proveedor tarda o falla, hace falta un mensaje de error claro.</td>
+        </tr>
+        <tr>
+          <td><a href="https://lawsofux.com/aesthetic-usability-effect/" target="_blank" rel="noreferrer">Aesthetic-Usability Effect</a></td>
+          <td>Una apariencia agradable puede influir en la percepción de facilidad de uso y tolerancia a pequeños fallos.</td>
+          <td>El acceso es la primera pantalla que ve una persona de Konda.</td>
+          <td>Mantener sello, tipografía editorial y ritmo visual del sistema actual.</td>
+          <td>El atractivo puede enmascarar problemas de usabilidad; por eso se valida con tareas y no solo con impresión.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="section">Comparación breve</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Alternativa</th><th>Leyes que prioriza</th><th>Qué sacrifica</th><th>Hipótesis</th><th>Validación</th><th>Recomendación</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A · Correo primero</td>
+          <td>Hick, Fitts, Common Region, Peak-End, Doherty</td>
+          <td>Google como primer botón; parte de la familiaridad de Jakob</td>
+          <td>Si el correo es la vía fiable ahora, ponerlo delante reduce la duda y la recuperación tras error de Google</td>
+          <td>Tiempo hasta la primera acción, método elegido, finalización, recuperación de error</td>
+          <td><span class="badge">Recomendada provisional</span> mientras Google no sea fiable o el correo sea la vía principal</td>
+        </tr>
+        <tr>
+          <td>B · Dos caminos</td>
+          <td>Hick, Choice Overload, Fitts, Doherty, Common Region</td>
+          <td>Un clic extra para correo; menos familiaridad inmediata</td>
+          <td>Separar la elección de método reduce la carga inicial sin mezclar formulario y alternativas</td>
+          <td>Tiempo de elección, abandono al abrir correo, recuerdo de métodos disponibles</td>
+          <td>Útil si la prioridad es reducir carga cognitiva y se acepta el paso extra</td>
+        </tr>
+        <tr>
+          <td>C · Clásico ordenado</td>
+          <td>Jakob, Proximity, Common Region, Peak-End, Aesthetic-Usability</td>
+          <td>Más controles visibles; Google domina aunque falle</td>
+          <td>Mantener el orden familiar acelera a quien ya usa Google y el correo visible cubre el fallo</td>
+          <td>Tiempo hasta Google, tiempo hasta completar correo, errores, descubrimiento del correo</td>
+          <td>Preferida si Google vuelve a ser fiable y es el hábito mayoritario</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="recommendation">
+    <p><strong>Recomendación provisional: A.</strong> Con Google fallando y el correo recuperando protagonismo, A deja una única acción principal clara (enviar enlace), mantiene Google visible a un clic y saca al invitado de la competición. Es la que mejor encaja con el contexto inmediato sin esconder alternativas.</p>
+    <p><strong>Cuándo cambiar la recomendación:</strong> si al restablecer Google la mayoría de accesos vuelven a ser con Google, C evita un coste innecesario de hábito. Si las pruebas muestran dudas entre métodos o abandono por demasiada información inicial, B es la candidata. Estas hipótesis no son garantías: se validan observando tareas reales y comparando resultados, sin fijar umbrales inventados.</p>
+  </div>
+</div>
+</body>
+</html>

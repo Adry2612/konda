@@ -11,6 +11,14 @@ export const mealTypeSchema = z.enum([
   "snack",
 ]);
 export const dishTypeSchema = z.enum(["spoon", "quick", "gourmet"]);
+export const foodTypeSchema = z.enum([
+  "sweet",
+  "savory",
+  "baking",
+  "sauce",
+  "bread",
+  "drink",
+]);
 export const sourceKindSchema = z.enum(["youtube", "tiktok", "instagram", "text"]);
 export const dishCategorySchema = z.enum(DISH_CATEGORIES);
 
@@ -80,6 +88,7 @@ export const miseEnPlaceSchema = z
 export const stepSchema = z.object({
   instruction: z.string().trim().min(1).max(2000),
   durationSeconds: z.number().int().positive().nullable(),
+  startSeconds: z.number().int().nonnegative().nullable().default(null),
   temperatures: stepTemperaturesSchema,
 });
 
@@ -87,6 +96,7 @@ export const stepSchema = z.object({
 export const fragmentStepSchema = z.object({
   instruction: z.string().trim().min(1).max(2000),
   durationSeconds: z.number().int().positive().nullable(),
+  startSeconds: z.number().int().nonnegative().nullable().default(null),
   temperatures: z.array(stepTemperatureSchema).max(3).optional(),
 });
 
@@ -118,6 +128,8 @@ export const recipeDraftSchema = z.object({
   difficulty: difficultySchema,
   mealType: mealTypeSchema,
   dishType: dishTypeSchema,
+  foodType: foodTypeSchema.nullable(),
+  isFit: z.boolean().default(false),
   category: dishCategorySchema,
   cookingMethod: cookingMethodSchema,
   mainIngredient: z.string().trim().min(1).max(60),
@@ -174,6 +186,8 @@ export const recipeFragmentSchema = z.object({
   difficulty: difficultySchema.nullable(),
   mealType: mealTypeSchema.nullable(),
   dishType: dishTypeSchema.nullable(),
+  foodType: foodTypeSchema.nullable(),
+  isFit: z.boolean().nullable(),
   category: dishCategorySchema.nullable(),
   cookingMethod: cookingMethodSchema.nullable(),
   mainIngredient: z.string().trim().max(60).nullable(),
@@ -206,4 +220,5 @@ export type TemperatureContext = z.infer<typeof temperatureContextSchema>;
 export type TemperatureSource = z.infer<typeof temperatureSourceSchema>;
 export type RecipeMacros = z.infer<typeof macrosSchema>;
 export type CookingMethod = z.infer<typeof cookingMethodSchema>;
+export type FoodType = z.infer<typeof foodTypeSchema>;
 export type MacroBasis = z.infer<typeof macroBasisSchema>;

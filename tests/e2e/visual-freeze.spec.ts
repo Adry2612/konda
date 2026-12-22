@@ -222,7 +222,9 @@ test("congela los estilos de las cinco vistas refactorizadas", async ({
   await expect(
     page.getByText("2 recetas nuevas · 0 ya estaban importadas"),
   ).toBeVisible();
-  await page.getByRole("link", { name: /Ver recetas pendientes/ }).click();
+  await page.goto("/recetario");
+  await waitForHydration(page);
+  await page.getByRole("link", { name: /pendientes/ }).click();
   await page.getByRole("link", { name: "Tortilla de patatas" }).click();
   await expect(page.getByText("Falta tu clave de IA")).toBeVisible();
   captured["pending-review"] = await readStyles(

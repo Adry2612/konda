@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternativa B · Dos vistas con foco — Planificación e importadas (Konda)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-deep: #6b121c;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --on-accent: #0b0b0c;
+    --accent-ink: #f58a93;
+    --tag-blue: #a8c7e8;
+    --tag-blue-surface: #1f2a33;
+    --tag-green: #a9c9b4;
+    --tag-green-surface: #232e27;
+    --tag-amber: #d8c08a;
+    --tag-amber-surface: #332c1f;
+    --tag-red: #f2a0a6;
+    --tag-red-surface: #3a2226;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0; background: var(--canvas); color: var(--ink);
+    font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  h1, h2, h3, h4, p, ul { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .min-w-0 { min-width: 0; }
+  .icon { width: 18px; height: 18px; flex: none; }
+
+  .proto {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 10px 20px; background: #0c0c0d; border-bottom: 1px dashed var(--line);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .proto-tag {
+    display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px;
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    color: var(--ink); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .proto-states { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .proto-states button {
+    min-height: 32px; padding: 0 10px; border: 1px solid transparent;
+    border-radius: var(--radius-control); background: transparent;
+    color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .proto-states button:hover { background: var(--raised); color: var(--ink); }
+  .proto-states button[aria-pressed="true"] { border-color: var(--line); background: var(--raised); color: var(--ink); }
+  .proto-sep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+  .proto-name { margin-left: auto; color: var(--ink); }
+  .proto-name strong { font-weight: 500; }
+
+  .appbar { border-bottom: 1px solid var(--line); }
+  .appbar-inner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+    max-width: 1200px; margin: 0 auto; padding: 12px 24px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { display: block; width: 32px; height: 32px; border-radius: 8px; }
+  .brand-name { font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
+  .nav-link {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    border-radius: var(--radius-control); color: var(--ink-muted);
+    font-size: 13px; text-decoration: none;
+  }
+  .nav-link:hover { background: var(--raised); color: var(--ink); }
+  .nav-link[aria-current="page"] { background: var(--raised); color: var(--ink); }
+
+  .shell { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--ink-muted);
+  }
+  h1 {
+    margin-top: 10px; font-family: var(--font-display); font-size: 48px;
+    font-weight: 400; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance;
+  }
+  .lede { margin-top: 12px; max-width: 56ch; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+  .head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border: 1px solid transparent;
+    border-radius: var(--radius-control); font-size: 14px; font-weight: 500;
+    line-height: 1.2; text-decoration: none;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--ink); color: var(--canvas); }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+  .btn-secondary:hover { background: var(--raised); }
+  .btn-ghost { background: transparent; color: var(--ink-muted); }
+  .btn-ghost:hover { background: var(--raised); color: var(--ink); }
+  .btn-danger { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: transparent; color: var(--accent-ink); }
+  .btn-danger:hover { background: var(--accent-soft); }
+  .btn-sm { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .icon-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: transparent; color: var(--ink);
+    transition: background-color 150ms var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); }
+
+  /* Pestañas principales: un foco a la vez. */
+  .tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 28px; padding: 4px;
+    border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .tab-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    padding: 0 16px; border: 1px solid transparent; border-radius: var(--radius-control);
+    background: transparent; color: var(--ink-muted); font-size: 14px;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn[aria-selected="true"] { background: var(--raised); color: var(--ink); border-color: var(--line); }
+  .count-badge {
+    display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  }
+
+  .panel {
+    margin-top: 16px; min-width: 0; border: 1px solid var(--line);
+    border-radius: var(--radius-card); background: var(--surface);
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px; padding: 20px;
+  }
+  .panel-title { font-family: var(--font-display); font-size: 30px; font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; }
+  .panel-sub { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .week-nav { display: flex; align-items: center; gap: 6px; }
+  .week-nav .btn { padding: 0 12px; font-size: 13px; }
+
+  /* Selector de día: siete objetivos táctiles, el seleccionado se aísla. */
+  .day-tabs {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;
+    padding: 0 20px 18px;
+  }
+  .day-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 68px; padding: 8px 4px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas); color: var(--ink-muted);
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+  }
+  .day-btn:hover { background: var(--raised); color: var(--ink); }
+  .day-btn[aria-selected="true"] { background: var(--raised); border-color: var(--accent-ink); color: var(--ink); }
+  .day-btn .dow { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .day-btn .dnum { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+  .day-btn .day-count { font-family: var(--font-mono); font-size: 9px; color: var(--ink-muted); }
+  .day-btn.today .dow { color: var(--accent-ink); }
+  .day-btn.today[aria-selected="false"] { border-color: color-mix(in srgb, var(--accent-ink) 35%, transparent); }
+
+  .day-detail { margin: 0 20px 20px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); }
+  .day-detail-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .day-detail-head h3 { font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; }
+  .day-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .today-badge { display: inline-flex; align-items: center; padding: 2px 7px; border: 1px solid var(--accent-ink); border-radius: 999px; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-ink); }
+  .slots-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+  .slot-card {
+    display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px;
+    border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface);
+  }
+  .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .meal-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .recipe-list { display: grid; gap: 6px; list-style: none; padding: 0; margin: 0; min-width: 0; }
+  .slot-card:not(.has-recipes) .recipe-list { display: none; }
+  .slot-card.has-recipes .empty-text { display: none; }
+  .slot-card.has-recipes .add-label { display: none; }
+  .recipe-pill {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 44px; padding: 8px 10px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas);
+    font-size: 13px; line-height: 1.25; color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
+  }
+  .recipe-pill:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+  .recipe-min { flex: none; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+  .empty-text { font-size: 12px; color: var(--ink-muted); }
+  .add-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 0 12px; border: 1px dashed var(--line);
+    border-radius: var(--radius-control); background: transparent; color: var(--ink-muted); font-size: 12px;
+  }
+  .add-btn:hover { background: var(--raised); color: var(--ink); }
+  .slot-card.has-recipes .add-btn { width: 44px; padding: 0; border-style: solid; }
+  .add-label { white-space: nowrap; }
+
+  /* Recetas importadas a pantalla completa, agrupadas por archivo. */
+  .imports-head { padding: 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .imports-title-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .imports-sub { margin-top: 6px; max-width: 54ch; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .imports-body { padding: 8px 20px 20px; display: grid; gap: 18px; }
+  .import-group { min-width: 0; }
+  .group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
+  .group-title { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); }
+  .group-count { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+  .import-list { display: grid; gap: 10px; margin-top: 12px; }
+  .import-row {
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px;
+    padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: var(--canvas);
+  }
+  .thumb {
+    display: grid; place-items: center; flex: none; width: 60px; height: 60px;
+    border-radius: var(--radius-control); border: 1px solid var(--line);
+    font-family: var(--font-display); font-size: 22px;
+  }
+  .thumb-blue { background: var(--tag-blue-surface); color: var(--tag-blue); }
+  .thumb-green { background: var(--tag-green-surface); color: var(--tag-green); }
+  .thumb-amber { background: var(--tag-amber-surface); color: var(--tag-amber); }
+  .thumb-red { background: var(--tag-red-surface); color: var(--tag-red); }
+  .import-info { flex: 1 1 200px; min-width: 0; }
+  .import-title { font-family: var(--font-display); font-size: 22px; font-weight: 400; line-height: 1.12; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .import-date { margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-muted); }
+  .import-meta { margin-top: 4px; font-size: 12px; color: var(--ink-muted); }
+  .import-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .imports-empty { padding: 28px 20px 32px; }
+  .imports-empty h3 { font-family: var(--font-display); font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+  .imports-empty p { margin-top: 8px; max-width: 48ch; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .imports-empty .btn { margin-top: 16px; }
+
+  dialog {
+    margin: auto; width: calc(100% - 32px); max-width: 540px; max-height: 86dvh;
+    overflow-y: auto; padding: 0; border: 1px solid var(--line);
+    border-radius: var(--radius-card); background: var(--surface); color: var(--ink);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.68); }
+  .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .dialog-head h2 { font-family: var(--font-display); font-size: 26px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; }
+  .dialog-kicker { margin-bottom: 5px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .dialog-body { padding: 20px; }
+  .dialog-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--line); }
+  .review-hero { display: flex; gap: 14px; align-items: flex-start; }
+  .review-cover { width: 84px; height: 84px; flex: none; font-size: 30px; border-radius: var(--radius-card); }
+  .review-info { min-width: 0; }
+  .review-info h3 { font-family: var(--font-display); font-size: 24px; font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .review-meta { margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+  .review-note { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--canvas); font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .picker-search { display: grid; gap: 6px; margin-bottom: 12px; }
+  .picker-search label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .input {
+    width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas); color: var(--ink); font-size: 14px;
+  }
+  .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .picker-list { display: grid; gap: 8px; }
+  .picker-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas); color: var(--ink);
+    text-align: left; font-size: 14px;
+  }
+  .picker-option:hover { background: var(--raised); }
+  .picker-option small { flex: none; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 80; max-width: min(92vw, 480px);
+    padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: var(--raised); color: var(--ink); font-size: 13px; transform: translateX(-50%);
+  }
+
+  .ficha { max-width: 1120px; margin: 16px auto 48px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); font-size: 13px; }
+  .ficha > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; cursor: pointer; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); list-style: none; }
+  .ficha > summary::-webkit-details-marker { display: none; }
+  .ficha > summary::after { content: "+"; color: var(--ink); font-size: 14px; }
+  .ficha[open] > summary::after { content: "−"; }
+  .ficha-body { padding: 4px 18px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); line-height: 1.6; }
+  .ficha-body h3 { margin: 16px 0 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+  .ficha-body ul { margin: 0; padding-left: 18px; }
+  .ficha-body li + li { margin-top: 4px; }
+  .ficha-body a { color: var(--accent-ink); }
+  .ficha-nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 18px 18px; font-family: var(--font-mono); font-size: 11px; }
+  .ficha-nav a { color: var(--ink-muted); }
+  .ficha-nav a:hover { color: var(--ink); }
+
+  @media (max-width: 720px) {
+    .shell { padding: 28px 16px 48px; }
+    .appbar-inner { padding: 10px 16px; }
+    h1 { font-size: 36px; }
+    .nav { margin-left: 0; }
+    .nav-link { padding: 0 9px; font-size: 12px; }
+    .panel-head, .imports-head { padding: 16px; }
+    .day-tabs { padding: 0 16px 14px; gap: 4px; }
+    .day-btn { min-height: 64px; padding: 6px 2px; }
+    .day-btn .dnum { font-size: 19px; }
+    .day-detail { margin: 0 16px 16px; padding: 14px; }
+    .slots-grid { grid-template-columns: minmax(0, 1fr); }
+    .imports-body { padding: 6px 16px 16px; }
+    .proto-name { margin-left: 0; width: 100%; }
+  }
+  @media (max-width: 380px) {
+    .day-btn .dow { font-size: 8px; letter-spacing: 0.06em; }
+    .day-btn .dnum { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <span class="proto-tag">Prototipo</span>
+  <span>Konda · Inicio + importadas · datos de ejemplo</span>
+  <div class="proto-states" role="group" aria-label="Cambiar estado de demostración">
+    <button type="button" data-state="week" aria-pressed="true">Semana</button>
+    <button type="button" data-state="other-day" aria-pressed="false">Otro día</button>
+    <button type="button" data-state="empty-week" aria-pressed="false">Semana vacía</button>
+    <button type="button" data-state="imports" aria-pressed="false">Importadas</button>
+    <button type="button" data-state="empty-imports" aria-pressed="false">Sin importadas</button>
+    <span class="proto-sep" aria-hidden="true"></span>
+    <button type="button" data-state="review" aria-pressed="false">Revisar importada</button>
+  </div>
+  <span class="proto-name">Alternativa B · <strong>Dos vistas con foco</strong></span>
+</div>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="#inicio" aria-label="Konda">
+      <img src="../../../public/konda-red.png" alt="" width="32" height="32">
+      <span class="brand-name">Konda</span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav-link" href="#inicio" aria-current="page">Inicio</a>
+      <a class="nav-link" href="#recetario">Recetario</a>
+      <a class="nav-link" href="#despensa">Despensa</a>
+      <a class="nav-link" href="#glosario">Glosario</a>
+      <a class="nav-link" href="#ajustes">Ajustes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <header class="page-head">
+    <div class="min-w-0">
+      <p class="eyebrow">Inicio</p>
+      <h1>Tu semana</h1>
+      <p class="lede">Elige un día para ver sus huecos o pasa a las recetas importadas cuando quieras revisarlas.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" id="new-recipe" type="button">Nueva receta</button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Vistas de Inicio">
+    <button class="tab-btn" id="tab-week" type="button" role="tab" aria-selected="true" aria-controls="panel-week">Semana</button>
+    <button class="tab-btn" id="tab-imports" type="button" role="tab" aria-selected="false" aria-controls="panel-imports">
+      Recetas importadas <span class="count-badge" id="tab-imports-count">4</span>
+    </button>
+  </div>
+
+  <section class="panel" id="panel-week" role="tabpanel" aria-labelledby="tab-week">
+    <div class="panel-head">
+      <div class="min-w-0">
+        <h2 class="panel-title">Plan de la semana</h2>
+        <p class="panel-sub">Semana del 21 dic</p>
+      </div>
+      <nav class="week-nav" aria-label="Semana del plan">
+        <button class="icon-btn" type="button" data-week-shift="-1" aria-label="Semana anterior"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="btn btn-secondary" id="current-week" type="button">Semana actual</button>
+        <button class="icon-btn" type="button" data-week-shift="1" aria-label="Semana siguiente"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </nav>
+    </div>
+    <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Elige un día de la semana"></div>
+    <div class="day-detail" id="day-detail" role="tabpanel" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="panel-imports" role="tabpanel" aria-labelledby="tab-imports" hidden>
+    <div class="imports-head">
+      <div class="min-w-0">
+        <p class="eyebrow">Recetas importadas</p>
+        <div class="imports-title-row">
+          <h2 class="panel-title">Por revisar</h2>
+          <span class="count-badge" id="imports-count" aria-label="4 recetas pendientes">4</span>
+        </div>
+        <p class="imports-sub">Revisa cuando quieras las recetas que llegaron de tus archivos markdown.</p>
+      </div>
+      <button class="btn btn-secondary" id="import-file" type="button">Importar archivo</button>
+    </div>
+
+    <div class="imports-body" id="imports-body">
+      <section class="import-group" data-source="recetario-abuela.md">
+        <div class="group-head">
+          <h3 class="group-title">recetario-abuela.md</h3>
+          <span class="group-count">2 recetas</span>
+        </div>
+        <div class="import-list">
+          <article class="import-row" data-title="Cocido madrileño de la abuela" data-source="recetario-abuela.md" data-meta="4 comensales · 120 min · 12 ingredientes" data-tone="red">
+            <div class="thumb thumb-red" aria-hidden="true">C</div>
+            <div class="import-info">
+              <h3 class="import-title">Cocido madrileño de la abuela</h3>
+              <p class="import-date">Importada el 20 dic</p>
+              <p class="import-meta">4 comensales · 120 min · 12 ingredientes</p>
+              <div class="import-actions">
+                <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+                <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+              </div>
+            </div>
+          </article>
+          <article class="import-row" data-title="Tarta de queso al horno" data-source="recetario-abuela.md" data-meta="8 raciones · 70 min · 6 ingredientes" data-tone="amber">
+            <div class="thumb thumb-amber" aria-hidden="true">T</div>
+            <div class="import-info">
+              <h3 class="import-title">Tarta de queso al horno</h3>
+              <p class="import-date">Importada el 20 dic</p>
+              <p class="import-meta">8 raciones · 70 min · 6 ingredientes</p>
+              <div class="import-actions">
+                <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+                <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="import-group" data-source="verano-2026.md">
+        <div class="group-head">
+          <h3 class="group-title">verano-2026.md</h3>
+          <span class="group-count">2 recetas</span>
+        </div>
+        <div class="import-list">
+          <article class="import-row" data-title="Pasta con verduras asadas" data-source="verano-2026.md" data-meta="2 comensales · 25 min · 8 ingredientes" data-tone="green">
+            <div class="thumb thumb-green" aria-hidden="true">P</div>
+            <div class="import-info">
+              <h3 class="import-title">Pasta con verduras asadas</h3>
+              <p class="import-date">Importada el 18 dic</p>
+              <p class="import-meta">2 comensales · 25 min · 8 ingredientes</p>
+              <div class="import-actions">
+                <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+                <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+              </div>
+            </div>
+          </article>
+          <article class="import-row" data-title="Ensalada de garbanzos" data-source="verano-2026.md" data-meta="2 comensales · 15 min · 7 ingredientes">
+            <div class="import-info">
+              <h3 class="import-title">Ensalada de garbanzos</h3>
+              <p class="import-date">Importada el 18 dic</p>
+              <p class="import-meta">2 comensales · 15 min · 7 ingredientes</p>
+              <div class="import-actions">
+                <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+                <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <div class="imports-empty" id="imports-empty" hidden>
+      <h3>No hay recetas importadas</h3>
+      <p>Importa un archivo markdown desde la captura y aparecerá aquí hasta que lo revises.</p>
+      <button class="btn btn-secondary" id="import-empty" type="button">Importar recetas</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="review-dialog" aria-labelledby="review-heading">
+  <div class="dialog-head">
+    <div class="min-w-0">
+      <p class="dialog-kicker">Receta importada</p>
+      <h2 id="review-heading">Revisar antes de guardar</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar revisión"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <div class="review-hero">
+      <div class="thumb review-cover thumb-red" id="review-cover" aria-hidden="true">C</div>
+      <div class="review-info">
+        <h3 id="review-title">Cocido madrileño de la abuela</h3>
+        <p class="review-meta" id="review-source">recetario-abuela.md · importada recientemente</p>
+        <p class="review-meta" id="review-meta">4 comensales · 120 min · 12 ingredientes</p>
+      </div>
+    </div>
+    <p class="review-note">La receta se extrae y se muestra como borrador editable antes de guardarla. Si la descartas, no se crea ninguna receta en tu recetario.</p>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn btn-primary" id="review-save" type="button">Guardar receta</button>
+    <button class="btn btn-danger" id="review-discard" type="button">Descartar</button>
+    <button class="btn btn-ghost" type="button" data-close-dialog>Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="picker-dialog" aria-labelledby="picker-heading">
+  <div class="dialog-head">
+    <div class="min-w-0">
+      <p class="dialog-kicker">Plan de la semana</p>
+      <h2 id="picker-heading">Elegir receta</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar buscador"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="dialog-body">
+    <p class="imports-sub" id="picker-target" style="margin:0 0 14px">Elige una receta guardada para este hueco.</p>
+    <div class="picker-search">
+      <label for="picker-query">Buscar receta</label>
+      <input class="input" id="picker-query" type="search" placeholder="Título o ingrediente">
+    </div>
+    <div class="picker-list" id="picker-list">
+      <button class="picker-option" type="button" data-recipe="Tostadas con aguacate" data-min="10">Tostadas con aguacate <small>10 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Lentejas estofadas" data-min="45">Lentejas estofadas <small>45 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Salmón al horno" data-min="25">Salmón al horno <small>25 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Tortilla de patatas" data-min="35">Tortilla de patatas <small>35 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Crema de calabaza" data-min="30">Crema de calabaza <small>30 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Ensalada de garbanzos" data-min="15">Ensalada de garbanzos <small>15 min</small></button>
+      <p class="empty-text" id="picker-empty" hidden>Ninguna receta coincide.</p>
+    </div>
+  </div>
+</dialog>
+
+<details class="ficha">
+  <summary>Ficha de la alternativa B · leyes, sacrificios y validación</summary>
+  <div class="ficha-body">
+    <h3>Intención y escenario</h3>
+    <p>Inicio se divide en dos vistas con pestañas: «Semana» y «Recetas importadas». En Semana se elige un día con una fila de siete botones y se ve solo el detalle de ese día con sus cuatro huecos. Importadas agrupa la cola por archivo de origen y ofrece revisar o descartar. El contador de la pestaña mantiene visible que hay tareas pendientes.</p>
+    <h3>Leyes priorizadas</h3>
+    <ul>
+      <li><a href="https://lawsofux.com/selective-attention/" target="_blank" rel="noreferrer">Selective Attention</a> — cada vista muestra un solo objetivo: planificar el día seleccionado o revisar la cola de importadas, sin mezclar ambos focos.</li>
+      <li><a href="https://lawsofux.com/hicks-law/" target="_blank" rel="noreferrer">Hick's Law</a> — en Semana solo se elige un día y un hueco; las acciones de importadas aparecen cuando se abre su pestaña.</li>
+      <li><a href="https://lawsofux.com/chunking/" target="_blank" rel="noreferrer">Chunking</a> — los días se presentan como siete piezas iguales y las importadas se agrupan por archivo de origen para facilitar el escaneo.</li>
+      <li><a href="https://lawsofux.com/von-restorff-effect/" target="_blank" rel="noreferrer">Von Restorff Effect</a> — el día seleccionado y el día de hoy tienen marcas visuales propias (borde, fondo y etiqueta), y el contador de importadas usa el acento.</li>
+      <li><a href="https://lawsofux.com/fittss-law/" target="_blank" rel="noreferrer">Fitts's Law</a> — los siete botones de día miden 64–68 px de alto y las acciones de cada fila mantienen 44 px.</li>
+      <li><a href="https://lawsofux.com/zeigarnik-effect/" target="_blank" rel="noreferrer">Zeigarnik Effect</a> — el contador persistente en la pestaña recuerda las recetas importadas sin invadirlas dentro del plan.</li>
+    </ul>
+    <h3>Qué sacrifica</h3>
+    <ul>
+      <li>Para ver qué toca el jueves hay que seleccionar su día; se pierde la visión simultánea de la semana completa que sí dan A y C.</li>
+      <li>Las recetas importadas quedan a una pestaña de distancia: si la persona no repara en el contador, puede olvidarlas (tensión con Zeigarnik).</li>
+      <li>Más estado de interfaz que mantener: pestaña activa, día activo y contadores sincronizados.</li>
+    </ul>
+    <h3>Hipótesis</h3>
+    <p>Separar planificación y revisión en dos vistas reducirá la carga visual y hará más rápido planificar un día concreto, a costa de perder el vistazo semanal completo y de depender del contador para descubrir las importadas.</p>
+    <h3>Validación propuesta</h3>
+    <p>Repetir las mismas tareas que en A y C: encontrar la cena del jueves, añadir una receta y abrir una importada. Medir tiempo, cambios de pestaña/día, omisiones de importadas al pedir «revisa una receta pendiente» y preferencia declarada. Comparar especialmente en móvil, donde el foco único puede pesar más que la visión de conjunto.</p>
+  </div>
+  <nav class="ficha-nav" aria-label="Otras alternativas">
+    <a href="index.html">Volver al índice de exploración</a>
+    <a href="alternativa-a-mesa-bandeja.html">Ver alternativa A</a>
+    <a href="alternativa-c-tablero-cajon.html">Ver alternativa C</a>
+  </nav>
+</details>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MEALS = [
+    { key: "breakfast", label: "Desayuno" },
+    { key: "lunch", label: "Comida" },
+    { key: "dinner", label: "Cena" },
+    { key: "snack", label: "Merienda" }
+  ];
+
+  function sampleDays() {
+    return [
+      { name: "Lunes", short: "Lun", date: "21", dateLabel: "21 dic", today: true, meals: { breakfast: [{ title: "Tostadas con aguacate", min: 10 }], lunch: [{ title: "Lentejas estofadas", min: 45 }], dinner: [{ title: "Salmón al horno", min: 25 }], snack: [] } },
+      { name: "Martes", short: "Mar", date: "22", dateLabel: "22 dic", today: false, meals: { breakfast: [{ title: "Avena con fruta", min: 8 }], lunch: [{ title: "Pasta con verduras asadas", min: 25 }], dinner: [{ title: "Tortilla de patatas", min: 35 }], snack: [] } },
+      { name: "Miércoles", short: "Mié", date: "23", dateLabel: "23 dic", today: false, meals: { breakfast: [], lunch: [{ title: "Cocido madrileño", min: 120 }], dinner: [{ title: "Crema de calabaza", min: 30 }], snack: [] } },
+      { name: "Jueves", short: "Jue", date: "24", dateLabel: "24 dic", today: false, meals: { breakfast: [], lunch: [], dinner: [], snack: [] } },
+      { name: "Viernes", short: "Vie", date: "25", dateLabel: "25 dic", today: false, meals: { breakfast: [], lunch: [{ title: "Paella de verduras", min: 40 }], dinner: [{ title: "Ensalada de garbanzos", min: 15 }], snack: [] } },
+      { name: "Sábado", short: "Sáb", date: "26", dateLabel: "26 dic", today: false, meals: { breakfast: [], lunch: [], dinner: [{ title: "Tarta de queso al horno", min: 70 }], snack: [] } },
+      { name: "Domingo", short: "Dom", date: "27", dateLabel: "27 dic", today: false, meals: { breakfast: [], lunch: [], dinner: [], snack: [] } }
+    ];
+  }
+
+  function emptyDays() {
+    return sampleDays().map(function (day) {
+      return { name: day.name, short: day.short, date: day.date, dateLabel: day.dateLabel, today: day.today, meals: { breakfast: [], lunch: [], dinner: [], snack: [] } };
+    });
+  }
+
+  var days = sampleDays();
+  var selectedDay = 0;
+  var activeMeal = null;
+  var activePendingCard = null;
+  var toastTimer = null;
+
+  var stateButtons = document.querySelectorAll("[data-state]");
+  var tabWeek = document.getElementById("tab-week");
+  var tabImports = document.getElementById("tab-imports");
+  var panelWeek = document.getElementById("panel-week");
+  var panelImports = document.getElementById("panel-imports");
+  var dayTabs = document.getElementById("day-tabs");
+  var dayDetail = document.getElementById("day-detail");
+  var importsBody = document.getElementById("imports-body");
+  var importsEmpty = document.getElementById("imports-empty");
+  var tabImportsCount = document.getElementById("tab-imports-count");
+  var importsCount = document.getElementById("imports-count");
+  var reviewDialog = document.getElementById("review-dialog");
+  var pickerDialog = document.getElementById("picker-dialog");
+  var pickerTarget = document.getElementById("picker-target");
+  var pickerQuery = document.getElementById("picker-query");
+  var pickerList = document.getElementById("picker-list");
+  var pickerEmpty = document.getElementById("picker-empty");
+  var toast = document.getElementById("toast");
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2800);
+  }
+
+  function openDialog(dialog) {
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else if (!dialog.hasAttribute("open")) {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDialog(dialog) {
+    if (typeof dialog.close === "function") {
+      if (dialog.open) dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
+
+  function countEntries(day) {
+    return MEALS.reduce(function (total, meal) {
+      return total + day.meals[meal.key].length;
+    }, 0);
+  }
+
+  function renderDayTabs() {
+    dayTabs.innerHTML = days.map(function (day, index) {
+      var count = countEntries(day);
+      return (
+        '<button class="day-btn' + (day.today ? " today" : "") + '" type="button" role="tab" data-day="' + index + '" aria-selected="' + (index === selectedDay ? "true" : "false") + '" aria-label="' + day.name + " " + day.dateLabel + (day.today ? ", hoy" : "") + '">' +
+          '<span class="dow">' + day.short + '</span>' +
+          '<span class="dnum">' + day.date + '</span>' +
+          '<span class="day-count">' + (count === 0 ? "libre" : count + (count === 1 ? " receta" : " recetas")) + '</span>' +
+        '</button>'
+      );
+    }).join("");
+  }
+
+  function renderDayDetail() {
+    var day = days[selectedDay];
+    var plannedMeals = MEALS.filter(function (meal) { return day.meals[meal.key].length > 0; }).length;
+    var slots = MEALS.map(function (meal) {
+      var entries = day.meals[meal.key];
+      var has = entries.length > 0;
+      var items = entries.map(function (entry) {
+        return '<li><a class="recipe-pill" href="#receta">' + entry.title + ' <span class="recipe-min">' + entry.min + ' min</span></a></li>';
+      }).join("");
+      return (
+        '<div class="slot-card' + (has ? " has-recipes" : "") + '">' +
+          '<div class="slot-head">' +
+            '<h4 class="meal-label">' + meal.label + '</h4>' +
+            '<button class="add-btn" type="button" data-meal="' + meal.key + '" aria-label="Añadir receta a ' + meal.label + ' del ' + day.name + '">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span>' +
+            '</button>' +
+          '</div>' +
+          '<ul class="recipe-list">' + items + '</ul>' +
+          '<p class="empty-text">Sin recetas</p>' +
+        '</div>'
+      );
+    }).join("");
+
+    dayDetail.innerHTML =
+      '<div class="day-detail-head">' +
+        '<h3>' + day.name + " " + day.date + '</h3>' +
+        '<div class="day-detail-meta">' +
+          (day.today ? '<span class="today-badge">Hoy</span>' : "") +
+          '<span>' + day.dateLabel + '</span>' +
+          '<span>' + plannedMeals + ' de 4 huecos</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="slots-grid">' + slots + '</div>';
+  }
+
+  function switchTab(tab) {
+    var isWeek = tab === "week";
+    tabWeek.setAttribute("aria-selected", isWeek ? "true" : "false");
+    tabImports.setAttribute("aria-selected", isWeek ? "false" : "true");
+    panelWeek.hidden = !isWeek;
+    panelImports.hidden = isWeek;
+  }
+
+  function getPendingRows() {
+    return Array.from(importsBody.querySelectorAll(".import-row"));
+  }
+
+  function updateImports() {
+    var rows = getPendingRows();
+    var count = rows.length;
+    tabImportsCount.textContent = String(count);
+    importsCount.textContent = String(count);
+    importsCount.setAttribute("aria-label", count + " recetas pendientes");
+    tabImportsCount.hidden = count === 0;
+    importsCount.hidden = count === 0;
+
+    importsBody.querySelectorAll(".import-group").forEach(function (group) {
+      var groupRows = Array.from(group.querySelectorAll(".import-row"));
+      var groupCount = groupRows.length;
+      group.querySelector(".group-count").textContent = groupCount + (groupCount === 1 ? " receta" : " recetas");
+      group.hidden = groupCount === 0;
+    });
+
+    var isEmpty = count === 0 || importsBody.getAttribute("data-empty") === "true";
+    importsBody.hidden = isEmpty;
+    importsEmpty.hidden = !isEmpty;
+  }
+
+  function setDemoState(state) {
+    closeDialog(reviewDialog);
+    closeDialog(pickerDialog);
+    importsBody.removeAttribute("data-empty");
+
+    if (state === "week") {
+      days = sampleDays();
+      selectedDay = 0;
+      switchTab("week");
+    } else if (state === "other-day") {
+      days = sampleDays();
+      selectedDay = 2;
+      switchTab("week");
+    } else if (state === "empty-week") {
+      days = emptyDays();
+      selectedDay = 0;
+      switchTab("week");
+    } else if (state === "imports") {
+      switchTab("imports");
+    } else if (state === "empty-imports") {
+      switchTab("imports");
+      importsBody.setAttribute("data-empty", "true");
+    } else if (state === "review") {
+      switchTab("imports");
+    }
+
+    renderDayTabs();
+    renderDayDetail();
+    updateImports();
+
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === state ? "true" : "false");
+    });
+
+    if (state === "review") {
+      var first = getPendingRows()[0];
+      if (first) openReview(first);
+      else showToast("No quedan recetas importadas por revisar.");
+    }
+  }
+
+  function openReview(row) {
+    activePendingCard = row;
+    var title = row.getAttribute("data-title") || "";
+    var source = row.getAttribute("data-source") || "";
+    var meta = row.getAttribute("data-meta") || "";
+    var tone = row.getAttribute("data-tone") || "red";
+    document.getElementById("review-title").textContent = title;
+    document.getElementById("review-source").textContent = source + " · importada recientemente";
+    document.getElementById("review-meta").textContent = meta;
+    var cover = document.getElementById("review-cover");
+    cover.className = "thumb review-cover thumb-" + tone;
+    cover.textContent = title.charAt(0).toUpperCase();
+    openDialog(reviewDialog);
+  }
+
+  function removePending(row, message) {
+    if (!row) return;
+    row.remove();
+    activePendingCard = null;
+    closeDialog(reviewDialog);
+    updateImports();
+    showToast(message);
+  }
+
+  function openPicker(mealKey, mealLabel) {
+    var day = days[selectedDay];
+    activeMeal = { dayIndex: selectedDay, mealKey: mealKey };
+    pickerTarget.textContent = "Añadir a " + mealLabel + " del " + day.name + ".";
+    pickerQuery.value = "";
+    filterPicker("");
+    openDialog(pickerDialog);
+    pickerQuery.focus();
+  }
+
+  function filterPicker(query) {
+    var normalized = query.trim().toLowerCase();
+    var visible = 0;
+    Array.from(pickerList.querySelectorAll(".picker-option")).forEach(function (option) {
+      var matches = option.textContent.toLowerCase().includes(normalized);
+      option.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    pickerEmpty.hidden = visible > 0;
+  }
+
+  function addRecipeToDay(title, min) {
+    if (!activeMeal) return;
+    days[activeMeal.dayIndex].meals[activeMeal.mealKey].push({ title: title, min: Number(min) });
+    var day = days[activeMeal.dayIndex];
+    var meal = MEALS.find(function (item) { return item.key === activeMeal.mealKey; });
+    selectedDay = activeMeal.dayIndex;
+    closeDialog(pickerDialog);
+    renderDayTabs();
+    renderDayDetail();
+    showToast("«" + title + "» añadida a " + meal.label + " del " + day.name + " (demo).");
+  }
+
+  stateButtons.forEach(function (button) {
+    button.addEventListener("click", function () { setDemoState(button.getAttribute("data-state")); });
+  });
+
+  tabWeek.addEventListener("click", function () {
+    switchTab("week");
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === "week" ? "true" : "false");
+    });
+  });
+  tabImports.addEventListener("click", function () {
+    switchTab("imports");
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === "imports" ? "true" : "false");
+    });
+  });
+
+  dayTabs.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-day]");
+    if (!button) return;
+    selectedDay = Number(button.getAttribute("data-day"));
+    renderDayTabs();
+    renderDayDetail();
+  });
+
+  dayDetail.addEventListener("click", function (event) {
+    var addButton = event.target.closest(".add-btn");
+    if (addButton) {
+      var mealKey = addButton.getAttribute("data-meal");
+      var meal = MEALS.find(function (item) { return item.key === mealKey; });
+      openPicker(mealKey, meal.label);
+      return;
+    }
+    var pill = event.target.closest(".recipe-pill");
+    if (pill) {
+      event.preventDefault();
+      showToast("Prototipo: abriría la receta «" + pill.textContent.trim() + "».");
+    }
+  });
+
+  document.addEventListener("click", function (event) {
+    var closeTrigger = event.target.closest("[data-close-dialog]");
+    if (closeTrigger) {
+      closeDialog(closeTrigger.closest("dialog"));
+      return;
+    }
+
+    var reviewButton = event.target.closest(".review-btn");
+    if (reviewButton) {
+      openReview(reviewButton.closest(".import-row"));
+      return;
+    }
+
+    var discardButton = event.target.closest(".discard-btn");
+    if (discardButton) {
+      removePending(discardButton.closest(".import-row"), "Receta descartada (demo).");
+      return;
+    }
+
+    var pickerOption = event.target.closest(".picker-option");
+    if (pickerOption) {
+      addRecipeToDay(pickerOption.getAttribute("data-recipe"), pickerOption.getAttribute("data-min"));
+      return;
+    }
+
+    var shift = event.target.closest("[data-week-shift]");
+    if (shift) {
+      showToast("Prototipo: cambiaría a la semana " + (shift.getAttribute("data-week-shift") === "-1" ? "anterior." : "siguiente."));
+      return;
+    }
+
+    var nav = event.target.closest(".nav-link");
+    if (nav) {
+      event.preventDefault();
+      showToast("Prototipo: abriría " + nav.textContent + ".");
+    }
+  });
+
+  document.getElementById("new-recipe").addEventListener("click", function () {
+    showToast("Prototipo: abriría la captura de una receta nueva.");
+  });
+  document.getElementById("current-week").addEventListener("click", function () {
+    showToast("Prototipo: volvería a la semana actual.");
+  });
+  document.getElementById("import-file").addEventListener("click", function () {
+    showToast("Prototipo: abriría la captura con el selector de archivos markdown.");
+  });
+  document.getElementById("import-empty").addEventListener("click", function () {
+    showToast("Prototipo: abriría la captura con el selector de archivos markdown.");
+  });
+  document.getElementById("review-save").addEventListener("click", function () {
+    removePending(activePendingCard, "Receta guardada en tu recetario (demo).");
+  });
+  document.getElementById("review-discard").addEventListener("click", function () {
+    removePending(activePendingCard, "Receta descartada (demo).");
+  });
+  pickerQuery.addEventListener("input", function () { filterPicker(pickerQuery.value); });
+
+  [reviewDialog, pickerDialog].forEach(function (dialog) {
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  });
+
+  renderDayTabs();
+  renderDayDetail();
+  updateImports();
+})();
+</script>
+</body>
+</html>

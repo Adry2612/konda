@@ -16,7 +16,10 @@ export async function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
     ? youTubeVideoId(recipe.sourceUrl)
     : null;
   const hasClassification =
-    recipe.cookingMethod !== null || recipe.mainIngredient !== null;
+    recipe.cookingMethod !== null ||
+    recipe.mainIngredient !== null ||
+    recipe.foodType !== null ||
+    recipe.isFit;
   const coverSourcesList = recipe.coverUrl
     ? [recipe.coverUrl]
     : videoId
@@ -68,6 +71,14 @@ export async function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
               <Badge tone="neutral">
                 {tRecipe(`mealType.${recipe.mealType}`)}
               </Badge>
+              {recipe.foodType !== null ? (
+                <Badge tone="neutral">
+                  {tRecipe(`foodType.${recipe.foodType}`)}
+                </Badge>
+              ) : null}
+              {recipe.isFit ? (
+                <Badge tone="neutral">{tRecipe("fit")}</Badge>
+              ) : null}
             </>
           ) : null}
           {recipe.tags.slice(0, 3).map((tag) => (

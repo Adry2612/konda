@@ -15,10 +15,10 @@ test("se puede entrar sin correo como invitado y la sesión persiste", async ({
 
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("link", { name: "Despensa" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Biblioteca" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu semana" })).toBeVisible();
 
   await page.reload();
 
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "Biblioteca" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tu semana" })).toBeVisible();
 });

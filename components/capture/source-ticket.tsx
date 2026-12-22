@@ -39,7 +39,6 @@ export type SourceTicketProps = {
   importError: string | null;
   importResult: ImportMarkdownResult | null;
   onMarkdownFiles: (files: File[]) => void;
-  pendingCount: number;
 };
 
 function NoKeyNote() {
@@ -165,7 +164,6 @@ export function SourceTicket({
   importError,
   importResult,
   onMarkdownFiles,
-  pendingCount,
 }: SourceTicketProps) {
   const t = useTranslations("capture");
 
@@ -195,7 +193,6 @@ export function SourceTicket({
               busy={importBusy}
               error={importError}
               onFiles={onMarkdownFiles}
-              pendingCount={pendingCount}
               result={importResult}
             />
           </div>
@@ -263,7 +260,7 @@ export function SourceTicket({
                   {t("textLabel")}
                 </label>
                 <textarea
-                  className="mt-2 min-h-56 w-full rounded-control border border-line bg-canvas px-3 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+                  className="mt-2 min-h-40 w-full rounded-control border border-line bg-canvas px-3 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                   id="source-text"
                   onChange={(event) => onTextChange(event.target.value)}
                   placeholder={t("textPlaceholder")}
@@ -280,7 +277,6 @@ export function SourceTicket({
                 busy={importBusy}
                 error={importError}
                 onFiles={onMarkdownFiles}
-                pendingCount={pendingCount}
                 result={importResult}
               />
             ) : null}

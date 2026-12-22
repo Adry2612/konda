@@ -11,6 +11,7 @@ describe("resolución de rutas", () => {
   it("considera públicas solo las rutas de acceso y auth", () => {
     expect(isPublicPath("/login")).toBe(true);
     expect(isPublicPath("/auth/callback")).toBe(true);
+    expect(isPublicPath("/auth/return")).toBe(true);
     expect(isPublicPath("/pantry")).toBe(false);
     expect(isPublicPath("/login-actualizado")).toBe(false);
   });

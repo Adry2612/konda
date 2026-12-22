@@ -75,7 +75,19 @@ test("despensa: alta, duplicado, edición, ranking y sustituciones", async ({
 
   await expect(page.getByText("La despensa está vacía")).toBeVisible();
 
-  await addIngredient(page, "Lechuga", "1");
+  await page.getByLabel("Ingrediente").fill("tom");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+
+  await page.getByLabel("Ingrediente").fill("lech");
+  await expect(page.getByRole("option", { name: "Lechuga" })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Ingrediente")).toHaveValue("Lechuga");
+  await page.getByLabel("Cantidad").fill("1");
+  await page.getByRole("button", { name: "Añadir a la despensa" }).click();
+  await expect(page.locator("li", { hasText: "Lechuga" }).first()).toBeVisible();
+
   await addIngredient(page, "Tomates", "3");
 
   await expect(page.getByText("Listas para cocinar")).toBeVisible();

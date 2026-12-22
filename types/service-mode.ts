@@ -25,6 +25,7 @@ export type CookingRecipe = {
     id: string;
     instruction: string;
     durationSeconds: number | null;
+    startSeconds: number | null;
     temperatures: RecipeTemperature[];
   }>;
   styled: StyledRecipe | null;

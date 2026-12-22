@@ -27,7 +27,7 @@ test("Service Mode: paso a paso, temporizador, recarga y salida", async ({
   await page.getByRole("link", { name: "Iniciar Service Mode" }).click();
 
   await expect(page).toHaveURL(new RegExp(`/recipes/${recipeId}/cook$`));
-  await expect(page.getByRole("link", { name: "Biblioteca" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Inicio" })).toHaveCount(0);
   await expect(page.getByText("Paso 1 de 2")).toBeVisible();
 
   await page.getByRole("checkbox", { name: /Miso/ }).check();

@@ -12,6 +12,8 @@ describe("parseLibraryFilters", () => {
         q: "  ramen ",
         meal: "dinner",
         dish: "spoon",
+        food: "savory",
+        fit: "1",
         category: "rice",
         max: "30",
       }),
@@ -19,6 +21,8 @@ describe("parseLibraryFilters", () => {
       search: "ramen",
       mealType: "dinner",
       dishType: "spoon",
+      foodType: "savory",
+      isFit: true,
       category: "rice",
       maxMinutes: 30,
     });
@@ -29,6 +33,7 @@ describe("parseLibraryFilters", () => {
       parseLibraryFilters({
         meal: "brunch",
         dish: "postre",
+        food: "picante",
         category: "pizza",
         max: "90",
       }),
@@ -36,6 +41,8 @@ describe("parseLibraryFilters", () => {
       search: "",
       mealType: null,
       dishType: null,
+      foodType: null,
+      isFit: false,
       category: null,
       maxMinutes: null,
     });
@@ -58,11 +65,15 @@ describe("parseLibraryFilters", () => {
       search: "sal",
       mealType: null,
       dishType: "quick",
+      foodType: "sweet",
+      isFit: true,
       category: "salads",
       maxMinutes: 15,
     });
 
-    expect(params.toString()).toBe("q=sal&dish=quick&category=salads&max=15");
+    expect(params.toString()).toBe(
+      "q=sal&dish=quick&food=sweet&fit=1&category=salads&max=15",
+    );
   });
 
   it("detecta si hay filtros activos", () => {
@@ -71,6 +82,8 @@ describe("parseLibraryFilters", () => {
         search: "",
         mealType: null,
         dishType: null,
+        foodType: null,
+        isFit: false,
         category: null,
         maxMinutes: null,
       }),
@@ -80,6 +93,8 @@ describe("parseLibraryFilters", () => {
         search: "",
         mealType: "lunch",
         dishType: null,
+        foodType: null,
+        isFit: false,
         category: null,
         maxMinutes: null,
       }),
@@ -89,6 +104,19 @@ describe("parseLibraryFilters", () => {
         search: "",
         mealType: null,
         dishType: null,
+        foodType: null,
+        isFit: true,
+        category: null,
+        maxMinutes: null,
+      }),
+    ).toBe(true);
+    expect(
+      hasActiveFilters({
+        search: "",
+        mealType: null,
+        dishType: null,
+        foodType: null,
+        isFit: false,
         category: "desserts",
         maxMinutes: null,
       }),

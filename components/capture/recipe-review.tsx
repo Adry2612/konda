@@ -250,6 +250,14 @@ export function RecipeReview({
               <Badge tone="neutral">
                 {tLibrary(`meal.${draft.mealType}`)}
               </Badge>
+              {draft.foodType ? (
+                <Badge tone="neutral">
+                  {tLibrary(`food.${draft.foodType}`)}
+                </Badge>
+              ) : null}
+              {draft.isFit ? (
+                <Badge tone="neutral">{tRecipe("fit")}</Badge>
+              ) : null}
               {draft.mainIngredient ? (
                 <Badge tone="neutral">{draft.mainIngredient}</Badge>
               ) : null}

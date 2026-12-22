@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alternativa A · Mesa de la semana + bandeja — Planificación e importadas (Konda)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #121212;
+    --surface: #1e1e20;
+    --raised: #26262a;
+    --line: rgb(244 244 245 / 0.1);
+    --ink: #f4f4f5;
+    --ink-muted: #a1a1aa;
+    --accent: #e63946;
+    --accent-deep: #6b121c;
+    --accent-soft: rgb(230 57 70 / 0.14);
+    --on-accent: #0b0b0c;
+    --accent-ink: #f58a93;
+    --tag-blue: #a8c7e8;
+    --tag-blue-surface: #1f2a33;
+    --tag-green: #a9c9b4;
+    --tag-green-surface: #232e27;
+    --tag-amber: #d8c08a;
+    --tag-amber-surface: #332c1f;
+    --tag-red: #f2a0a6;
+    --tag-red-surface: #3a2226;
+    --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --radius-control: 6px;
+    --radius-card: 12px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  h1, h2, h3, h4, p, ul { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .icon { width: 18px; height: 18px; flex: none; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Barra de demostración: fuera del producto, solo para explorar estados. */
+  .proto {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+    padding: 10px 20px; background: #0c0c0d; border-bottom: 1px dashed var(--line);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+  }
+  .proto-tag {
+    display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px;
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    color: var(--ink); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .proto-states { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .proto-states button {
+    min-height: 32px; padding: 0 10px; border: 1px solid transparent;
+    border-radius: var(--radius-control); background: transparent;
+    color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px;
+    transition: background-color 160ms var(--ease), color 160ms var(--ease);
+  }
+  .proto-states button:hover { background: var(--raised); color: var(--ink); }
+  .proto-states button[aria-pressed="true"] { border-color: var(--line); background: var(--raised); color: var(--ink); }
+  .proto-name { margin-left: auto; color: var(--ink); }
+  .proto-name strong { font-weight: 500; }
+
+  /* Shell de la app (simplificado para el prototipo). */
+  .appbar { border-bottom: 1px solid var(--line); }
+  .appbar-inner {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+    max-width: 1200px; margin: 0 auto; padding: 12px 24px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+  .brand img { display: block; width: 32px; height: 32px; border-radius: 8px; }
+  .brand-name { font-family: var(--font-display); font-size: 22px; letter-spacing: -0.02em; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-left: auto; }
+  .nav-link {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+    border-radius: var(--radius-control); color: var(--ink-muted);
+    font-size: 13px; text-decoration: none;
+  }
+  .nav-link:hover { background: var(--raised); color: var(--ink); }
+  .nav-link[aria-current="page"] { background: var(--raised); color: var(--ink); }
+
+  .shell { max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--ink-muted);
+  }
+  h1 {
+    margin-top: 10px; font-family: var(--font-display); font-size: 48px;
+    font-weight: 400; line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance;
+  }
+  .lede { margin-top: 12px; max-width: 52ch; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
+  .head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 16px; border: 1px solid transparent;
+    border-radius: var(--radius-control); font-size: 14px; font-weight: 500;
+    line-height: 1.2; text-decoration: none;
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 120ms var(--ease);
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--ink); color: var(--canvas); }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary { border-color: var(--line); background: transparent; color: var(--ink); }
+  .btn-secondary:hover { background: var(--raised); }
+  .btn-ghost { background: transparent; color: var(--ink-muted); }
+  .btn-ghost:hover { background: var(--raised); color: var(--ink); }
+  .btn-danger { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: transparent; color: var(--accent-ink); }
+  .btn-danger:hover { background: var(--accent-soft); }
+  .btn-sm { min-height: 44px; padding: 0 12px; font-size: 12px; }
+  .icon-btn {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: transparent; color: var(--ink);
+    transition: background-color 150ms var(--ease);
+  }
+  .icon-btn:hover { background: var(--raised); }
+
+  /* A: agenda semanal a la izquierda + bandeja de importadas a la derecha. */
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(290px, 0.9fr);
+    gap: 24px; align-items: start; margin-top: 32px;
+  }
+  .panel {
+    min-width: 0; border: 1px solid var(--line); border-radius: var(--radius-card);
+    background: var(--surface);
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: 12px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line);
+  }
+  .panel-title { font-family: var(--font-display); font-size: 30px; font-weight: 400; line-height: 1.08; letter-spacing: -0.02em; }
+  .panel-sub { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .week-nav { display: flex; align-items: center; gap: 6px; }
+  .week-nav .btn { padding: 0 12px; font-size: 13px; }
+
+  .week-agenda { padding: 6px 20px 20px; }
+  .day-row {
+    display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px;
+    padding: 14px 0; border-bottom: 1px solid var(--line);
+  }
+  .day-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .day-row.today .day-head h3 { color: var(--ink); }
+  .day-head { min-width: 0; padding-top: 4px; }
+  .day-head h3 { font-family: var(--font-display); font-size: 20px; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; text-transform: capitalize; color: var(--ink-muted); }
+  .day-date { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-muted); }
+  .today-badge {
+    display: inline-flex; align-items: center; margin-top: 6px; padding: 2px 7px;
+    border: 1px solid var(--accent-ink); border-radius: 999px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent-ink);
+  }
+  .day-row.today {
+    margin: 0 -12px; padding: 14px 12px; border-radius: var(--radius-control);
+    background: var(--raised); border-bottom-color: transparent; position: relative;
+  }
+  .day-row.today + .day-row { border-top: 1px solid var(--line); }
+  .meals-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-width: 0; }
+  .meal-cell {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    padding: 8px 9px 9px; border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--canvas) 55%, transparent);
+  }
+  .meal-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .meal-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); white-space: nowrap; }
+  .recipe-list { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; min-width: 0; }
+  .meal-cell:not(.has-recipes) .recipe-list { display: none; }
+  .meal-cell.has-recipes .empty-text { display: none; }
+  .meal-cell.has-recipes .add-label { display: none; }
+  .recipe-pill {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    min-height: 44px; padding: 6px 8px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--surface);
+    font-size: 12px; line-height: 1.25; color: var(--ink); text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .recipe-pill:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
+  .recipe-min { flex: none; font-family: var(--font-mono); font-size: 9px; color: var(--ink-muted); }
+  .empty-text { font-size: 12px; color: var(--ink-muted); }
+  .add-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    align-self: flex-start; min-height: 44px; padding: 0 10px;
+    border: 1px dashed var(--line); border-radius: var(--radius-control);
+    background: transparent; color: var(--ink-muted); font-size: 11px;
+  }
+  .add-btn:hover { background: var(--raised); color: var(--ink); }
+  .meal-cell.has-recipes .add-btn { width: 44px; padding: 0; margin-left: auto; border-style: solid; }
+  .add-label { white-space: nowrap; }
+
+  /* Estado de semana vacía: se muestra el vacío, sin inventar planes. */
+  .week-agenda.is-empty .recipe-list { display: none; }
+  .week-agenda.is-empty .empty-text { display: block; }
+  .week-agenda.is-empty .add-btn { width: auto; padding: 0 10px; border-style: dashed; }
+  .week-agenda.is-empty .add-label { display: inline; }
+
+  /* Bandeja de recetas importadas. */
+  .inbox-head { padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+  .inbox-title-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .inbox-title-row .panel-title { font-size: 24px; }
+  .count-badge {
+    display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 7px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+  }
+  .inbox-sub { margin-top: 6px; font-size: 12px; line-height: 1.5; color: var(--ink-muted); }
+  .inbox-list { display: grid; gap: 10px; padding: 16px 20px; }
+  .pending-card {
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 11px;
+    padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--canvas) 55%, transparent);
+  }
+  .thumb {
+    display: grid; place-items: center; flex: none; width: 52px; height: 52px;
+    border-radius: var(--radius-control); border: 1px solid var(--line);
+    font-family: var(--font-display); font-size: 20px;
+  }
+  .thumb-blue { background: var(--tag-blue-surface); color: var(--tag-blue); }
+  .thumb-green { background: var(--tag-green-surface); color: var(--tag-green); }
+  .thumb-amber { background: var(--tag-amber-surface); color: var(--tag-amber); }
+  .thumb-red { background: var(--tag-red-surface); color: var(--tag-red); }
+  .pending-body { flex: 1 1 140px; min-width: 0; }
+  .pending-title { font-family: var(--font-display); font-size: 19px; font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .pending-meta { margin-top: 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; color: var(--ink-muted); overflow-wrap: anywhere; }
+  .pending-date { margin-top: 2px; font-size: 11px; color: var(--ink-muted); }
+  .pending-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .inbox-footer { padding: 0 20px 18px; }
+  .inbox-footer .btn { width: 100%; }
+  .inbox-empty { padding: 24px 20px 26px; }
+  .inbox-empty h3 { font-family: var(--font-display); font-size: 22px; font-weight: 400; letter-spacing: -0.02em; }
+  .inbox-empty p { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .inbox-empty .btn { margin-top: 14px; }
+
+  /* Diálogos y avisos. */
+  dialog {
+    margin: auto; width: calc(100% - 32px); max-width: 540px; max-height: 86dvh;
+    overflow-y: auto; padding: 0; border: 1px solid var(--line);
+    border-radius: var(--radius-card); background: var(--surface); color: var(--ink);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.68); }
+  .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .dialog-head h2 { font-family: var(--font-display); font-size: 26px; font-weight: 400; line-height: 1.1; letter-spacing: -0.02em; }
+  .dialog-kicker { margin-bottom: 5px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .dialog-body { padding: 20px; }
+  .dialog-foot { display: flex; flex-wrap: wrap; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--line); }
+  .review-hero { display: flex; gap: 14px; align-items: flex-start; }
+  .review-cover { width: 84px; height: 84px; flex: none; font-size: 30px; border-radius: var(--radius-card); }
+  .review-info { min-width: 0; }
+  .review-info h3 { font-family: var(--font-display); font-size: 24px; font-weight: 400; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .review-meta { margin-top: 6px; font-size: 13px; color: var(--ink-muted); }
+  .review-note { margin-top: 16px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--canvas); font-size: 13px; line-height: 1.55; color: var(--ink-muted); }
+  .picker-search { display: grid; gap: 6px; margin-bottom: 12px; }
+  .picker-search label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); }
+  .input {
+    width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas); color: var(--ink); font-size: 14px;
+  }
+  .input:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .picker-list { display: grid; gap: 8px; }
+  .picker-option {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line);
+    border-radius: var(--radius-control); background: var(--canvas); color: var(--ink);
+    text-align: left; font-size: 14px;
+  }
+  .picker-option:hover { background: var(--raised); }
+  .picker-option small { flex: none; font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; z-index: 80; max-width: min(92vw, 480px);
+    padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius-control);
+    background: var(--raised); color: var(--ink); font-size: 13px; transform: translateX(-50%);
+  }
+
+  /* Ficha de la alternativa */
+  .ficha { max-width: 1040px; margin: 16px auto 48px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--canvas); font-size: 13px; }
+  .ficha > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 18px; cursor: pointer; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); list-style: none; }
+  .ficha > summary::-webkit-details-marker { display: none; }
+  .ficha > summary::after { content: "+"; color: var(--ink); font-size: 14px; }
+  .ficha[open] > summary::after { content: "−"; }
+  .ficha-body { padding: 4px 18px 20px; border-top: 1px solid var(--line); color: var(--ink-muted); line-height: 1.6; }
+  .ficha-body h3 { margin: 16px 0 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); font-weight: 500; }
+  .ficha-body ul { margin: 0; padding-left: 18px; }
+  .ficha-body li + li { margin-top: 4px; }
+  .ficha-body a { color: var(--accent-ink); }
+  .ficha-nav { display: flex; flex-wrap: wrap; gap: 12px; padding: 0 18px 18px; font-family: var(--font-mono); font-size: 11px; }
+  .ficha-nav a { color: var(--ink-muted); }
+  .ficha-nav a:hover { color: var(--ink); }
+
+  @media (max-width: 1050px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .inbox-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 820px) {
+    .meals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .day-row { grid-template-columns: 92px minmax(0, 1fr); }
+    .nav { margin-left: 0; }
+  }
+  @media (max-width: 620px) {
+    .shell { padding: 28px 16px 48px; }
+    .appbar-inner { padding: 10px 16px; }
+    h1 { font-size: 36px; }
+    .panel-head, .inbox-head { padding: 16px 16px 12px; }
+    .week-agenda { padding: 4px 16px 16px; }
+    .inbox-list { padding: 14px 16px; grid-template-columns: minmax(0, 1fr); }
+    .inbox-footer { padding: 0 16px 16px; }
+    .day-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .day-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding-top: 0; }
+    .day-date { margin-top: 0; }
+    .today-badge { margin-top: 0; }
+    .proto-name { margin-left: 0; width: 100%; }
+    .nav-link { padding: 0 9px; font-size: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+</svg>
+
+<div class="proto" role="region" aria-label="Controles del prototipo">
+  <span class="proto-tag">Prototipo</span>
+  <span>Konda · Inicio + importadas · datos de ejemplo</span>
+  <div class="proto-states" role="group" aria-label="Cambiar estado de demostración">
+    <button type="button" data-state="home" aria-pressed="true">Semana + importadas</button>
+    <button type="button" data-state="empty-week" aria-pressed="false">Semana vacía</button>
+    <button type="button" data-state="empty-inbox" aria-pressed="false">Sin importadas</button>
+    <span class="proto-sep" aria-hidden="true"></span>
+    <button type="button" data-state="review" aria-pressed="false">Revisar importada</button>
+  </div>
+  <span class="proto-name">Alternativa A · <strong>Mesa de la semana + bandeja</strong></span>
+</div>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="#inicio" aria-label="Konda">
+      <img src="../../../public/konda-red.png" alt="" width="32" height="32">
+      <span class="brand-name">Konda</span>
+    </a>
+    <nav class="nav" aria-label="Navegación principal">
+      <a class="nav-link" href="#inicio" aria-current="page">Inicio</a>
+      <a class="nav-link" href="#recetario">Recetario</a>
+      <a class="nav-link" href="#despensa">Despensa</a>
+      <a class="nav-link" href="#glosario">Glosario</a>
+      <a class="nav-link" href="#ajustes">Ajustes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="shell">
+  <header class="page-head">
+    <div class="min-w-0">
+      <p class="eyebrow">Inicio</p>
+      <h1>Tu semana</h1>
+      <p class="lede">Lo que toca hoy y lo que viene. Las recetas importadas esperan en la bandeja hasta que decidas revisarlas.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-primary" id="new-recipe" type="button">Nueva receta</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel week-panel" aria-labelledby="week-title">
+      <div class="panel-head">
+        <div class="min-w-0">
+          <h2 class="panel-title" id="week-title">Plan de la semana</h2>
+          <p class="panel-sub" id="week-label">Semana del 21 dic</p>
+        </div>
+        <nav class="week-nav" aria-label="Semana del plan">
+          <button class="icon-btn" type="button" data-week-shift="-1" aria-label="Semana anterior">
+            <svg class="icon" aria-hidden="true"><use href="#i-left"/></svg>
+          </button>
+          <button class="btn btn-secondary" id="current-week" type="button">Semana actual</button>
+          <button class="icon-btn" type="button" data-week-shift="1" aria-label="Semana siguiente">
+            <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg>
+          </button>
+        </nav>
+      </div>
+
+      <div class="week-agenda" id="week-agenda">
+        <section class="day-row today" aria-label="Lunes 21, hoy">
+          <div class="day-head">
+            <h3>Lunes</h3>
+            <span class="day-date">21 dic</span>
+            <span class="today-badge">Hoy</span>
+          </div>
+          <div class="meals-grid">
+            <div class="meal-cell has-recipes">
+              <div class="meal-top">
+                <span class="meal-label">Desayuno</span>
+                <button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Lunes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button>
+              </div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Tostadas con aguacate <span class="recipe-min">10 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top">
+                <span class="meal-label">Comida</span>
+                <button class="add-btn" type="button" aria-label="Añadir receta a Comida del Lunes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button>
+              </div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Lentejas estofadas <span class="recipe-min">45 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top">
+                <span class="meal-label">Cena</span>
+                <button class="add-btn" type="button" aria-label="Añadir receta a Cena del Lunes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button>
+              </div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Salmón al horno <span class="recipe-min">25 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell">
+              <div class="meal-top">
+                <span class="meal-label">Merienda</span>
+                <button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Lunes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button>
+              </div>
+              <ul class="recipe-list"></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Martes 22">
+          <div class="day-head"><h3>Martes</h3><span class="day-date">22 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell has-recipes">
+              <div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Martes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Avena con fruta <span class="recipe-min">8 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Martes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Pasta con verduras asadas <span class="recipe-min">25 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Martes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Tortilla de patatas <span class="recipe-min">35 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell">
+              <div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Martes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Miércoles 23">
+          <div class="day-head"><h3>Miércoles</h3><span class="day-date">23 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell">
+              <div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Miércoles"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Miércoles"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Cocido madrileño <span class="recipe-min">120 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell has-recipes">
+              <div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Miércoles"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Crema de calabaza <span class="recipe-min">30 min</span></a></li></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+            <div class="meal-cell">
+              <div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Miércoles"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div>
+              <ul class="recipe-list"></ul>
+              <p class="empty-text">Sin recetas</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Jueves 24">
+          <div class="day-head"><h3>Jueves</h3><span class="day-date">24 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Jueves"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Jueves"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Jueves"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Jueves"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Viernes 25">
+          <div class="day-head"><h3>Viernes</h3><span class="day-date">25 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Viernes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell has-recipes"><div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Viernes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Paella de verduras <span class="recipe-min">40 min</span></a></li></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell has-recipes"><div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Viernes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Ensalada de garbanzos <span class="recipe-min">15 min</span></a></li></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Viernes"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Sábado 26">
+          <div class="day-head"><h3>Sábado</h3><span class="day-date">26 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Sábado"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Sábado"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell has-recipes"><div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Sábado"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"><li><a class="recipe-pill" href="#receta">Tarta de queso al horno <span class="recipe-min">70 min</span></a></li></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Sábado"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+          </div>
+        </section>
+
+        <section class="day-row" aria-label="Domingo 27">
+          <div class="day-head"><h3>Domingo</h3><span class="day-date">27 dic</span></div>
+          <div class="meals-grid">
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Desayuno</span><button class="add-btn" type="button" aria-label="Añadir receta a Desayuno del Domingo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Comida</span><button class="add-btn" type="button" aria-label="Añadir receta a Comida del Domingo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Cena</span><button class="add-btn" type="button" aria-label="Añadir receta a Cena del Domingo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+            <div class="meal-cell"><div class="meal-top"><span class="meal-label">Merienda</span><button class="add-btn" type="button" aria-label="Añadir receta a Merienda del Domingo"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="add-label">Añadir</span></button></div><ul class="recipe-list"></ul><p class="empty-text">Sin recetas</p></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <aside class="panel inbox-panel" id="inbox-panel" aria-labelledby="inbox-title">
+      <div class="inbox-head">
+        <p class="eyebrow">Recetas importadas</p>
+        <div class="inbox-title-row">
+          <h2 class="panel-title" id="inbox-title">Por revisar</h2>
+          <span class="count-badge" id="pending-count" aria-label="4 recetas pendientes">4</span>
+        </div>
+        <p class="inbox-sub">Llegaron de tus archivos markdown. Revísalas cuando te convenga.</p>
+      </div>
+
+      <div class="inbox-list" id="inbox-list">
+        <article class="pending-card" data-title="Cocido madrileño de la abuela" data-source="recetario-abuela.md" data-meta="4 comensales · 120 min · 12 ingredientes" data-tone="red">
+          <div class="thumb thumb-red" aria-hidden="true">C</div>
+          <div class="pending-body">
+            <h3 class="pending-title">Cocido madrileño de la abuela</h3>
+            <p class="pending-meta">recetario-abuela.md</p>
+            <p class="pending-date">Importada el 20 dic</p>
+            <div class="pending-actions">
+              <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+              <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="pending-card" data-title="Tarta de queso al horno" data-source="recetario-abuela.md" data-meta="8 raciones · 70 min · 6 ingredientes" data-tone="amber">
+          <div class="thumb thumb-amber" aria-hidden="true">T</div>
+          <div class="pending-body">
+            <h3 class="pending-title">Tarta de queso al horno</h3>
+            <p class="pending-meta">recetario-abuela.md</p>
+            <p class="pending-date">Importada el 20 dic</p>
+            <div class="pending-actions">
+              <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+              <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="pending-card" data-title="Pasta con verduras asadas" data-source="verano-2026.md" data-meta="2 comensales · 25 min · 8 ingredientes" data-tone="green">
+          <div class="thumb thumb-green" aria-hidden="true">P</div>
+          <div class="pending-body">
+            <h3 class="pending-title">Pasta con verduras asadas</h3>
+            <p class="pending-meta">verano-2026.md</p>
+            <p class="pending-date">Importada el 18 dic</p>
+            <div class="pending-actions">
+              <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+              <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="pending-card" data-title="Ensalada de garbanzos" data-source="verano-2026.md" data-meta="2 comensales · 15 min · 7 ingredientes">
+          <div class="pending-body">
+            <h3 class="pending-title">Ensalada de garbanzos</h3>
+            <p class="pending-meta">verano-2026.md</p>
+            <p class="pending-date">Importada el 18 dic</p>
+            <div class="pending-actions">
+              <button class="btn btn-secondary btn-sm review-btn" type="button">Revisar</button>
+              <button class="btn btn-ghost btn-sm discard-btn" type="button">Descartar</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="inbox-footer" id="inbox-footer">
+        <button class="btn btn-secondary" id="open-inbox" type="button">Abrir cola completa (4)</button>
+      </div>
+
+      <div class="inbox-empty" id="inbox-empty" hidden>
+        <h3>No hay recetas importadas</h3>
+        <p>Cuando importes un archivo markdown desde «Nueva receta», aparecerá aquí hasta que lo revises.</p>
+        <button class="btn btn-secondary" id="import-empty" type="button">Importar archivo</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="review-dialog" aria-labelledby="review-heading">
+  <div class="dialog-head">
+    <div class="min-w-0">
+      <p class="dialog-kicker">Receta importada</p>
+      <h2 id="review-heading">Revisar antes de guardar</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar revisión">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body">
+    <div class="review-hero">
+      <div class="thumb review-cover thumb-red" id="review-cover" aria-hidden="true">C</div>
+      <div class="review-info">
+        <h3 id="review-title">Cocido madrileño de la abuela</h3>
+        <p class="review-meta" id="review-source">recetario-abuela.md · importada el 20 dic</p>
+        <p class="review-meta" id="review-meta">4 comensales · 120 min · 12 ingredientes</p>
+      </div>
+    </div>
+    <p class="review-note">La receta se extrae y se muestra como borrador editable antes de guardarla. Si la descartas, no se crea ninguna receta en tu recetario.</p>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn btn-primary" id="review-save" type="button">Guardar receta</button>
+    <button class="btn btn-danger" id="review-discard" type="button">Descartar</button>
+    <button class="btn btn-ghost" type="button" data-close-dialog>Cerrar</button>
+  </div>
+</dialog>
+
+<dialog id="picker-dialog" aria-labelledby="picker-heading">
+  <div class="dialog-head">
+    <div class="min-w-0">
+      <p class="dialog-kicker">Plan de la semana</p>
+      <h2 id="picker-heading">Elegir receta</h2>
+    </div>
+    <button class="icon-btn" type="button" data-close-dialog aria-label="Cerrar buscador">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body">
+    <p class="inbox-sub" id="picker-target" style="margin:0 0 14px">Elige una receta guardada para este hueco.</p>
+    <div class="picker-search">
+      <label for="picker-query">Buscar receta</label>
+      <input class="input" id="picker-query" type="search" placeholder="Título o ingrediente">
+    </div>
+    <div class="picker-list" id="picker-list">
+      <button class="picker-option" type="button" data-recipe="Tostadas con aguacate" data-min="10">Tostadas con aguacate <small>10 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Lentejas estofadas" data-min="45">Lentejas estofadas <small>45 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Salmón al horno" data-min="25">Salmón al horno <small>25 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Tortilla de patatas" data-min="35">Tortilla de patatas <small>35 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Crema de calabaza" data-min="30">Crema de calabaza <small>30 min</small></button>
+      <button class="picker-option" type="button" data-recipe="Ensalada de garbanzos" data-min="15">Ensalada de garbanzos <small>15 min</small></button>
+      <p class="empty-text" id="picker-empty" hidden>Ninguna receta coincide.</p>
+    </div>
+  </div>
+</dialog>
+
+<details class="ficha">
+  <summary>Ficha de la alternativa A · leyes, sacrificios y validación</summary>
+  <div class="ficha-body">
+    <h3>Intención y escenario</h3>
+    <p>La semana se lee como una agenda vertical: cada día es una fila y los cuatro huecos se comparan de un vistazo. La bandeja de recetas importadas permanece al lado en escritorio y se apila en móvil, con su contador visible. Se puede revisar una importada y añadir una receta a un hueco sin salir de la página.</p>
+    <h3>Leyes priorizadas</h3>
+    <ul>
+      <li><a href="https://lawsofux.com/law-of-common-region/" target="_blank" rel="noreferrer">Law of Common Region</a> — la semana y las recetas importadas viven en dos paneles con límites propios; se entiende que son dos tareas relacionadas pero distintas.</li>
+      <li><a href="https://lawsofux.com/law-of-proximity/" target="_blank" rel="noreferrer">Law of Proximity</a> — cada día agrupa sus cuatro huecos en una misma fila y cada importada agrupa título, archivo y acciones en su tarjeta.</li>
+      <li><a href="https://lawsofux.com/von-restorff-effect/" target="_blank" rel="noreferrer">Von Restorff Effect</a> — el día de hoy se distingue por borde, fondo elevado y etiqueta «Hoy», y el contador de importadas usa el acento para no perderse.</li>
+      <li><a href="https://lawsofux.com/zeigarnik-effect/" target="_blank" rel="noreferrer">Zeigarnik Effect</a> — las recetas importadas son tareas sin completar; mantenerlas visibles con su contador ayuda a recordar que están ahí, sin tapar el plan.</li>
+      <li><a href="https://lawsofux.com/fittss-law/" target="_blank" rel="noreferrer">Fitts's Law</a> — botones de añadir, revisar, descartar y navegar mantienen 44 px de alto y se agrupan junto a su contexto.</li>
+      <li><a href="https://lawsofux.com/cognitive-load/" target="_blank" rel="noreferrer">Cognitive Load</a> — los huecos vacíos muestran una acción corta y los llenos priorizan el título de la receta; la bandeja limita la densidad de cada tarjeta.</li>
+    </ul>
+    <h3>Qué sacrifica</h3>
+    <ul>
+      <li>En escritorio la bandeja resta ancho a la agenda; en móvil ambos bloques compiten por el primer scroll.</li>
+      <li>La agenda vertical ocupa más altura que una matriz de siete columnas y obliga a recorrer la página para ver el domingo.</li>
+      <li>El contador visible de importadas puede percibirse como recordatorio constante si la persona decide no revisarlas todavía.</li>
+    </ul>
+    <h3>Hipótesis</h3>
+    <p>Si las recetas importadas se acumulan y se olvidan, una bandeja persistente junto a una agenda legible permitirá descubrirlas y revisarlas sin abandonar la planificación, a costa de algo más de scroll y de atención compartida en móvil.</p>
+    <h3>Validación propuesta</h3>
+    <p>Tareas: «Encuentra qué toca cenar el jueves», «Añade una receta al desayuno del miércoles» y «Revisa una receta importada». Medir tiempo hasta completar, aciertos, scroll recorrido, esfuerzo percibido y preferencia frente a B y C en móvil (375 px) y escritorio (1280 px). Observar si la bandeja hace que más personas revisen las importadas sin sentir presión.</p>
+  </div>
+  <nav class="ficha-nav" aria-label="Otras alternativas">
+    <a href="index.html">Volver al índice de exploración</a>
+    <a href="alternativa-b-dos-vistas.html">Ver alternativa B</a>
+    <a href="alternativa-c-tablero-cajon.html">Ver alternativa C</a>
+  </nav>
+</details>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var stateButtons = document.querySelectorAll("[data-state]");
+  var weekAgenda = document.getElementById("week-agenda");
+  var inboxPanel = document.getElementById("inbox-panel");
+  var inboxList = document.getElementById("inbox-list");
+  var inboxFooter = document.getElementById("inbox-footer");
+  var inboxEmpty = document.getElementById("inbox-empty");
+  var pendingCount = document.getElementById("pending-count");
+  var openInboxButton = document.getElementById("open-inbox");
+  var reviewDialog = document.getElementById("review-dialog");
+  var pickerDialog = document.getElementById("picker-dialog");
+  var pickerHeading = document.getElementById("picker-heading");
+  var pickerTarget = document.getElementById("picker-target");
+  var pickerQuery = document.getElementById("picker-query");
+  var pickerList = document.getElementById("picker-list");
+  var pickerEmpty = document.getElementById("picker-empty");
+  var toast = document.getElementById("toast");
+  var activePendingCard = null;
+  var activeMealCell = null;
+  var toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.hidden = true; }, 2800);
+  }
+
+  function openDialog(dialog) {
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else if (!dialog.hasAttribute("open")) {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  function closeDialog(dialog) {
+    if (typeof dialog.close === "function") {
+      if (dialog.open) dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
+
+  function getPendingCards() {
+    return Array.from(inboxList.querySelectorAll(".pending-card"));
+  }
+
+  function updateInbox() {
+    var cards = getPendingCards();
+    var count = cards.length;
+    pendingCount.textContent = String(count);
+    pendingCount.setAttribute("aria-label", count + " recetas pendientes");
+    pendingCount.hidden = count === 0;
+    openInboxButton.textContent = "Abrir cola completa (" + count + ")";
+    var isEmpty = count === 0 || inboxPanel.getAttribute("data-empty") === "true";
+    inboxList.hidden = isEmpty;
+    inboxFooter.hidden = isEmpty;
+    inboxEmpty.hidden = !isEmpty;
+  }
+
+  function setWeekEmpty(empty) {
+    weekAgenda.classList.toggle("is-empty", empty);
+  }
+
+  function setDemoState(state) {
+    closeDialog(reviewDialog);
+    closeDialog(pickerDialog);
+    inboxPanel.removeAttribute("data-empty");
+    setWeekEmpty(false);
+
+    if (state === "empty-week") {
+      setWeekEmpty(true);
+    }
+    if (state === "empty-inbox") {
+      inboxPanel.setAttribute("data-empty", "true");
+    }
+    updateInbox();
+
+    stateButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-state") === state ? "true" : "false");
+    });
+
+    if (state === "review") {
+      var first = getPendingCards()[0];
+      if (first) openReview(first);
+      else showToast("No quedan recetas importadas por revisar.");
+    }
+  }
+
+  function openReview(card) {
+    activePendingCard = card;
+    var title = card.getAttribute("data-title") || "";
+    var source = card.getAttribute("data-source") || "";
+    var meta = card.getAttribute("data-meta") || "";
+    var tone = card.getAttribute("data-tone") || "red";
+    document.getElementById("review-title").textContent = title;
+    document.getElementById("review-source").textContent = source + " · importada recientemente";
+    document.getElementById("review-meta").textContent = meta;
+    var cover = document.getElementById("review-cover");
+    cover.className = "thumb review-cover thumb-" + tone;
+    cover.textContent = title.charAt(0).toUpperCase();
+    openDialog(reviewDialog);
+  }
+
+  function removePending(card, message) {
+    if (!card) return;
+    card.remove();
+    activePendingCard = null;
+    closeDialog(reviewDialog);
+    updateInbox();
+    showToast(message);
+  }
+
+  function openPicker(cell) {
+    activeMealCell = cell;
+    var mealLabel = cell.querySelector(".meal-label").textContent;
+    var dayLabel = cell.closest(".day-row").querySelector("h3").textContent;
+    pickerHeading.textContent = "Elegir receta";
+    pickerTarget.textContent = "Añadir a " + mealLabel + " del " + dayLabel + ".";
+    pickerQuery.value = "";
+    filterPicker("");
+    openDialog(pickerDialog);
+    pickerQuery.focus();
+  }
+
+  function filterPicker(query) {
+    var normalized = query.trim().toLowerCase();
+    var options = Array.from(pickerList.querySelectorAll(".picker-option"));
+    var visible = 0;
+    options.forEach(function (option) {
+      var matches = option.textContent.toLowerCase().includes(normalized);
+      option.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    pickerEmpty.hidden = visible > 0;
+  }
+
+  function addRecipeToCell(cell, title, minutes) {
+    var list = cell.querySelector(".recipe-list");
+    var item = document.createElement("li");
+    var pill = document.createElement("a");
+    pill.className = "recipe-pill";
+    pill.href = "#receta";
+    pill.innerHTML = title + ' <span class="recipe-min">' + minutes + " min</span>";
+    item.appendChild(pill);
+    list.appendChild(item);
+    cell.classList.add("has-recipes");
+    weekAgenda.classList.remove("is-empty");
+    closeDialog(pickerDialog);
+    showToast("«" + title + "» añadida al plan (demo).");
+  }
+
+  stateButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      setDemoState(button.getAttribute("data-state"));
+    });
+  });
+
+  document.addEventListener("click", function (event) {
+    var closeTrigger = event.target.closest("[data-close-dialog]");
+    if (closeTrigger) {
+      closeDialog(closeTrigger.closest("dialog"));
+      return;
+    }
+
+    var reviewButton = event.target.closest(".review-btn");
+    if (reviewButton) {
+      openReview(reviewButton.closest(".pending-card"));
+      return;
+    }
+
+    var discardButton = event.target.closest(".discard-btn");
+    if (discardButton) {
+      removePending(discardButton.closest(".pending-card"), "Receta descartada (demo).");
+      return;
+    }
+
+    var addButton = event.target.closest(".add-btn");
+    if (addButton) {
+      openPicker(addButton.closest(".meal-cell"));
+      return;
+    }
+
+    var pill = event.target.closest(".recipe-pill");
+    if (pill) {
+      event.preventDefault();
+      showToast("Prototipo: abriría la receta «" + pill.textContent.trim() + "».");
+      return;
+    }
+
+    var pickerOption = event.target.closest(".picker-option");
+    if (pickerOption && activeMealCell) {
+      addRecipeToCell(
+        activeMealCell,
+        pickerOption.getAttribute("data-recipe"),
+        pickerOption.getAttribute("data-min"),
+      );
+      return;
+    }
+
+    var shift = event.target.closest("[data-week-shift]");
+    if (shift) {
+      var direction = shift.getAttribute("data-week-shift") === "-1" ? "anterior" : "siguiente";
+      showToast("Prototipo: cambiaría a la semana " + direction + ".");
+      return;
+    }
+
+    var nav = event.target.closest(".nav-link");
+    if (nav) {
+      event.preventDefault();
+      showToast("Prototipo: abriría " + nav.textContent + ".");
+    }
+  });
+
+  document.getElementById("new-recipe").addEventListener("click", function () {
+    showToast("Prototipo: abriría la captura de una receta nueva.");
+  });
+  document.getElementById("open-inbox").addEventListener("click", function () {
+    showToast("Prototipo: abriría la página completa de recetas pendientes.");
+  });
+  document.getElementById("import-empty").addEventListener("click", function () {
+    showToast("Prototipo: abriría la captura con el selector de archivos markdown.");
+  });
+  document.getElementById("current-week").addEventListener("click", function () {
+    showToast("Prototipo: volvería a la semana actual.");
+  });
+  document.getElementById("review-save").addEventListener("click", function () {
+    removePending(activePendingCard, "Receta guardada en tu recetario (demo).");
+  });
+  document.getElementById("review-discard").addEventListener("click", function () {
+    removePending(activePendingCard, "Receta descartada (demo).");
+  });
+  pickerQuery.addEventListener("input", function () {
+    filterPicker(pickerQuery.value);
+  });
+
+  [reviewDialog, pickerDialog].forEach(function (dialog) {
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+  });
+
+  // Añadir recetas de ejemplo: marcar los huecos que ya vienen llenos.
+  document.querySelectorAll(".meal-cell").forEach(function (cell) {
+    if (cell.querySelector(".recipe-pill")) cell.classList.add("has-recipes");
+  });
+  updateInbox();
+})();
+</script>
+</body>
+</html>
